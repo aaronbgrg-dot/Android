@@ -40,12 +40,12 @@ public class Usuario {
         private String email; // Correo electrónico (opcional).
 
         @ColumnInfo(name = "telefono") // Nombre de columna en SQLite.
-        private String telefono; // Teléfono de contacto (opcional).
+        private int telefono; // Teléfono de contacto (opcional).
 
         @ColumnInfo(name = "activo") // Nombre de columna en SQLite.
         private int activo; // Estado del usuario: 1 activo, 0 inactivo.
 
-        public Usuario(int idDelegacion, String nombreCompleto, String username, String passwordHash, String email, String telefono, int activo) { // Constructor sin idUsuario porque se autogenera.
+        public Usuario(int idDelegacion, String nombreCompleto, String username, String passwordHash, String email, int telefono, int activo) { // Constructor sin idUsuario porque se autogenera.
                 this.idDelegacion = idDelegacion; // Asigna idDelegacion.
                 this.nombreCompleto = nombreCompleto; // Asigna nombreCompleto.
                 this.username = username; // Asigna username.
@@ -103,11 +103,11 @@ public class Usuario {
                 this.email = email; // Asigna email.
         } // Fin de setEmail.
 
-        public String getTelefono() { // Obtiene telefono.
+        public int getTelefono() { // Obtiene telefono.
                 return telefono; // Devuelve telefono.
         } // Fin de setTelefono.
 
-        public void setTelefono(String telefono) { // Establece telefono.
+        public void setTelefono(int telefono) { // Establece telefono.
                 this.telefono = telefono; // Asigna telefono.
         } // Fin de setTelefono.
 
