@@ -1,4 +1,4 @@
-package com.dm3.decasportapp; // Indica el paquete principal de DecaSportApp.
+package com.dm3.decasportapp.db; // Indica el paquete principal de DecaSportApp.
 
 import androidx.room.Dao; // Marca la interfaz como un DAO de Room.
 import androidx.room.Delete; // Permite eliminar registros de la tabla.

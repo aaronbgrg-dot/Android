@@ -1,4 +1,4 @@
-package com.dm3.decasportapp;
+package com.dm3.decasportapp.db;
 
 import androidx.room.ColumnInfo; // Permite asignar el nombre exacto de cada columna en SQLite.
 import androidx.room.Entity; // Marca la clase como entidad/tabla de Room.
