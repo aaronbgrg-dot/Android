@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Manifest: archivo que describe la app al sistema Android: qué pantallas tiene y cuál se abre primero -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!--
+      application: configuración general de la app (esto ya venía en el proyecto).
+        allowBackup="true"            -> permite copias de seguridad
+        dataExtractionRules / fullBackupContent -> reglas de qué datos entran en las copias
+        icon / roundIcon              -> iconos de la app
+        label="@string/app_name"      -> nombre visible de la app
+        supportsRtl="true"            -> admite idiomas que se escriben de derecha a izquierda
+        theme="@style/Theme.DecaSportApp" -> tema visual
+    -->
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -11,8 +21,18 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.DecaSportApp">
+
+        <!--
+          Pantalla inicial: login (NUEVO)
+            android:name=".LoginActivity"   -> clase Java de la pantalla (el punto = paquete com.dm3.decasportapp)
+            android:exported="true"         -> necesario porque el sistema (launcher) debe poder abrirla
+            android:windowSoftInputMode="adjustResize" -> al salir el teclado, la pantalla se reduce para que no tape los campos
+            intent-filter                   -> declara cuándo se abre esta Activity:
+              action MAIN                   -> es un punto de entrada principal de la app
+              category LAUNCHER             -> aparece en el menú de apps y es la que se abre al tocar el icono
+        -->
         <activity
-            android:name=".MainActivity"
+            android:name=".LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -21,6 +41,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+          Pantalla principal (a la que se llega tras el login)
+            android:name=".MainActivity" -> clase Java de la pantalla
+            android:exported="false"     -> solo se puede abrir desde dentro de la app (no desde otras apps ni desde el icono)
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

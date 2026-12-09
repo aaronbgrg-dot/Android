@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:padding="32dp"
+    tools:context=".LoginActivity">
+
+    <!--
+      LinearLayout: coloca sus hijos uno debajo de otro (el formulario completo).
+        xmlns:app                   -> espacio de nombres para atributos de librerías (aquí no se usa)
+        layout_width="match_parent" -> todo el ancho disponible
+        layout_height="match_parent"-> todo el alto disponible
+        android:gravity="center_vertical" -> centra el contenido en vertical
+        android:orientation="vertical"    -> los hijos se apilan de arriba abajo
+        android:padding="32dp"            -> margen interior extra de 32dp
+    -->
+    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:tools="http://schemas.android.com/tools"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:padding="32dp"
+        tools:context=".LoginActivity">
+
+        <!--
+          ImageView: muestra la imagen del logo, arriba del todo.
+            android:id="@+id/ivLogo"            -> identificador del logo
+            layout_width="match_parent"         -> todo el ancho
+            layout_height="160dp"               -> alto fijo de 160dp
+            layout_marginBottom="24dp"          -> separación de 24dp con lo de debajo
+            android:adjustViewBounds="true"     -> ajusta los bordes de la vista a la proporción de la imagen
+            android:contentDescription="Logo"   -> texto que leen los lectores de pantalla (accesibilidad)
+            android:scaleType="fitCenter"       -> escala la imagen entera, centrada y sin deformarla
+            android:src="@drawable/logo"        -> imagen a mostrar: res/drawable/logo.jpg
+        -->
+        <ImageView
+            android:id="@+id/ivLogo"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:layout_marginBottom="24dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="Logo"
+            android:scaleType="fitCenter"
+            android:src="@drawable/logo" />
+
+        <!--
+          TextView (título): nombre de la app.
+            android:id="@+id/tvTitulo"      -> identificador
+            layout_width="match_parent"     -> todo el ancho (así el texto se puede centrar)
+            layout_height="wrap_content"    -> alto justo para el texto
+            android:gravity="center"        -> texto centrado
+            android:text="@string/app_name" -> texto tomado de strings.xml (DecaSportApp)
+            android:textSize="32sp"         -> tamaño de letra 32sp
+            android:textStyle="bold"        -> negrita
+        -->
+        <TextView
+            android:id="@+id/tvTitulo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/app_name"
+            android:textSize="32sp"
+            android:textStyle="bold" />
+
+        <!--
+          TextView (subtítulo): "Inicia sesión para continuar".
+            layout_width="match_parent"          -> todo el ancho
+            layout_height="wrap_content"         -> alto justo para el texto
+            layout_marginBottom="32dp"           -> separa 32dp del campo de usuario
+            android:gravity="center"             -> texto centrado
+            android:text="@string/login_subtitulo" -> texto de strings.xml
+        -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="32dp"
+            android:gravity="center"
+            android:text="@string/login_subtitulo" />
+
+        <!--
+          EditText (usuario): caja donde se escribe el usuario.
+            android:id="@+id/etUsuario"     -> identificador (LoginActivity lo recupera con findViewById)
+            layout_width="match_parent"     -> todo el ancho
+            layout_height="wrap_content"    -> alto justo
+            android:autofillHints="username"-> avisa al autocompletado del sistema de que es un campo de usuario
+            android:hint="@string/login_usuario" -> texto gris de ayuda ("Usuario") cuando está vacío
+            android:inputType="textPersonName"   -> teclado para nombres de persona
+            android:minHeight="48dp"        -> altura mínima táctil recomendada (accesibilidad)
+            requestFocus                    -> hace que el cursor empiece en este campo al abrir la pantalla
+        -->
+        <EditText
+            android:id="@+id/etUsuario"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:autofillHints="username"
+            android:hint="@string/login_usuario"
+            android:inputType="textPersonName"
+            android:minHeight="48dp">
+
+            <requestFocus />
+        </EditText>
+
+        <!--
+          EditText (contraseña): caja de la contraseña.
+            android:id="@+id/etPassword"    -> identificador
+            layout_width / layout_height    -> todo el ancho / alto justo
+            layout_marginTop="8dp"          -> separa 8dp del campo de usuario
+            android:autofillHints="password"-> indica al autocompletado que es una contraseña
+            android:hint="@string/login_password" -> texto de ayuda ("Contraseña")
+            android:inputType="textPassword"-> oculta lo que se escribe con puntos
+            android:minHeight="48dp"        -> altura mínima táctil
+        -->
+        <EditText
+            android:id="@+id/etPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:autofillHints="password"
+            android:hint="@string/login_password"
+            android:inputType="textPassword"
+            android:minHeight="48dp" />
+
+        <!--
+          TextView (error): mensaje de error del login.
+            android:id="@+id/tvError"       -> identificador (el código le pone el texto)
+            layout_width / layout_height    -> todo el ancho / alto justo
+            layout_marginTop="8dp"          -> separa 8dp de la contraseña
+            android:textColor="#B00020"     -> color rojo
+            android:visibility="gone"       -> empieza oculto y sin ocupar espacio; LoginActivity lo muestra al fallar
+        -->
+        <TextView
+            android:id="@+id/tvError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="#B00020"
+            android:visibility="gone" />
+
+        <!--
+          Button: botón "Entrar".
+            android:id="@+id/btnLogin"      -> identificador (el código le asigna el onClick)
+            layout_width="match_parent"     -> todo el ancho
+            layout_height="wrap_content"    -> alto justo
+            layout_marginTop="24dp"         -> separa 24dp de lo de arriba
+            android:text="@string/login_entrar" -> texto del botón (strings.xml)
+        -->
+        <Button
+            android:id="@+id/btnLogin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/login_entrar" />
+
+    </LinearLayout>
+</ScrollView>

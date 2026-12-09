@@ -36,15 +36,10 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    implementation(libs.room.common)
+    implementation(libs.room.runtime)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
-    // Versión de Room definida como constante en Kotlin DSL
-    val roomVersion = "2.8.5"
-
-    // Librería principal de Room en tiempo de ejecución para gestionar SQLite
-    implementation("androidx.room:room-runtime:$roomVersion")
-
-    // Procesador de anotaciones para Java: genera el código de @Entity, @Dao y @Database al compilar
-    annotationProcessor("androidx.room:room-compiler:$roomVersion")
+    annotationProcessor(libs.room.compiler)
 }
