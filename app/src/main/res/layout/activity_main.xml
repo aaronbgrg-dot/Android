@@ -1,19 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<!--
+  PANTALLA PRINCIPAL (a la que se llega tras el login).
+
+  LinearLayout: apila sus hijos uno debajo de otro.
+    xmlns:android / xmlns:tools   -> espacios de nombres (prefijos android: y tools:)
+    android:id="@+id/main"        -> identificador; MainActivity lo usa para los márgenes de las barras del sistema
+    layout_width="match_parent"   -> todo el ancho
+    layout_height="match_parent"  -> todo el alto
+    android:gravity="center"      -> centra el contenido en horizontal y vertical
+    android:orientation="vertical"-> los hijos van de arriba abajo
+    android:padding="32dp"        -> margen interior de 32dp
+    tools:context=".MainActivity" -> solo para el editor: Activity asociada
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="32dp"
     tools:context=".MainActivity">
 
+    <!--
+      TextView (saludo): el texto "Bienvenido, <nombre>" lo escribe MainActivity desde el código.
+        android:id="@+id/tvBienvenida" -> identificador
+        layout_width="wrap_content"    -> ancho justo para el texto
+        layout_height="wrap_content"   -> alto justo
+        android:textSize="24sp"        -> tamaño de letra 24sp
+    -->
     <TextView
+        android:id="@+id/tvBienvenida"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Hello World!"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:textSize="24sp" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <!--
+      Button: botón "Cerrar sesión".
+        android:id="@+id/btnCerrarSesion" -> identificador (el código le asigna el onClick)
+        layout_width / layout_height      -> tamaño justo al contenido
+        layout_marginTop="24dp"           -> separa 24dp del saludo
+        android:text="@string/cerrar_sesion" -> texto del botón (strings.xml)
+    -->
+    <Button
+        android:id="@+id/btnCerrarSesion"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/cerrar_sesion" />
+
+</LinearLayout>

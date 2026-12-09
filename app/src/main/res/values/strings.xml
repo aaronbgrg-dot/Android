@@ -1,3 +1,20 @@
 <resources>
+    <!-- Nombre de la app: aparece bajo el icono y como título en la pantalla de login -->
     <string name="app_name">DecaSportApp</string>
+    <!-- Subtítulo del login, bajo el título -->
+    <string name="login_subtitulo">Inicia sesión para continuar</string>
+    <!-- Texto de ayuda (hint) de la caja de usuario -->
+    <string name="login_usuario">Usuario</string>
+    <!-- Texto de ayuda (hint) de la caja de contraseña -->
+    <string name="login_password">Contraseña</string>
+    <!-- Texto del botón de login -->
+    <string name="login_entrar">Entrar</string>
+    <!-- Error cuando falta usuario o contraseña -->
+    <string name="login_vacio">Introduce usuario y contraseña</string>
+    <!-- Error cuando las credenciales no coinciden con ningún usuario -->
+    <string name="login_error">Usuario o contraseña incorrectos</string>
+    <!-- Saludo de MainActivity. %1$s es un hueco que se rellena con el nombre desde getString(R.string.bienvenida, nombre) -->
+    <string name="bienvenida">Bienvenido, %1$s</string>
+    <!-- Texto del botón que vuelve al login -->
+    <string name="cerrar_sesion">Cerrar sesión</string>
 </resources>
