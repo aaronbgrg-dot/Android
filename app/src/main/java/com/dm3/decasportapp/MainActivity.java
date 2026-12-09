@@ -35,6 +35,27 @@ public class MainActivity extends AppCompatActivity { // Pantalla principal, a l
         TextView tvBienvenida = findViewById(R.id.tvBienvenida);        // Enlaza con el TextView del saludo
         tvBienvenida.setText(getString(R.string.bienvenida, nombre));   // Escribe "Bienvenido, <nombre>" (el %1$s del string se sustituye por nombre)
 
+        // Busca en activity_main.xml el botón con id btnClientesPartners y lo guarda en una variable
+        Button btnClientesPartners = findViewById(R.id.btnClientesPartners);
+
+        // Configura qué ocurre cuando el usuario pulsa el botón btnClientesPartners (v es la vista pulsada)
+        btnClientesPartners.setOnClickListener(v -> {
+
+            // Crea un Intent llamado clientesIntent para abrir ClientesPartnersActivity desde MainActivity (sin chocar con el Intent anterior)
+            Intent clientesIntent = new Intent(MainActivity.this, ClientesPartnersActivity.class);
+
+            // Adjunta al Intent el ID del usuario conectado bajo la clave "USUARIO_ID"
+            clientesIntent.putExtra("USUARIO_ID", idUsuario);
+
+            // Adjunta al Intent el ID de delegación bajo la clave "DELEGACION_ID"
+            clientesIntent.putExtra("DELEGACION_ID", idDelegacion);
+
+            // Lanza ClientesPartnersActivity y abre la pantalla de clientes/partners
+            startActivity(clientesIntent);
+
+        // Cierra el listener del clic y termina la sentencia
+        });
+
         Button btnCerrarSesion = findViewById(R.id.btnCerrarSesion);    // Enlaza con el botón de cerrar sesión
         btnCerrarSesion.setOnClickListener(new View.OnClickListener() { // Qué hacer al pulsarlo
             @Override

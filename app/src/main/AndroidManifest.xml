@@ -50,6 +50,9 @@
         <activity
             android:name=".MainActivity"
             android:exported="false" />
+        <activity
+            android:name=".ClientesPartnersActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
