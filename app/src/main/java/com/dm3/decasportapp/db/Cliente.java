@@ -1,4 +1,4 @@
-package com.dm3.decasportapp.db;
+package com.dm3.decasportapp.db; // Paquete donde se ubican las clases de base de datos de la app.
 
 import androidx.room.ColumnInfo; // Permite asignar el nombre exacto de cada columna en SQLite.
 import androidx.room.Entity; // Marca la clase como entidad/tabla de Room.
@@ -46,6 +46,9 @@ public class Cliente { // Declara la clase pública Cliente.
     @ColumnInfo(name = "direccion") // Nombre de columna en SQLite.
     private String direccion; // Dirección física del cliente.
 
+    @ColumnInfo(name = "localidad") // Nombre de columna en SQLite para la localidad.
+    private String localidad; // Localidad o ciudad del cliente/partner.
+
     @ColumnInfo(name = "telefono") // Nombre de columna en SQLite.
     private int telefono; // Teléfono de contacto.
 
@@ -64,18 +67,24 @@ public class Cliente { // Declara la clase pública Cliente.
     @ColumnInfo(name = "fecha_alta") // Nombre de columna en SQLite.
     private String fechaAlta; // Fecha de alta del cliente en formato texto.
 
-    public Cliente(int idUsuario, int idDelegacion, String nombre, String direccion, int telefono, String email, String tipoCliente, int emailConfirmacionEnviado, int enviadoDelegacion, String fechaAlta) { // Constructor sin idCliente porque es autoincremental.
+    public Cliente() { // Constructor vacío necesario cuando se instancia con new Cliente() y setters.
+    } // Fin del constructor vacío.
+
+    public Cliente(int idUsuario, int idDelegacion, String nombre, String direccion, // Inicia el constructor completo con localidad.
+                   String localidad, int telefono, String email, String tipoCliente, // Continúa los parámetros del constructor completo.
+                   int emailConfirmacionEnviado, int enviadoDelegacion, String fechaAlta) { // Cierra los parámetros sin idCliente (autoincremental).
         this.idUsuario = idUsuario; // Asigna el id del comercial.
         this.idDelegacion = idDelegacion; // Asigna el id de delegación.
         this.nombre = nombre; // Asigna el nombre del partner.
         this.direccion = direccion; // Asigna la dirección.
+        this.localidad = localidad; // Asigna la localidad.
         this.telefono = telefono; // Asigna el teléfono.
         this.email = email; // Asigna el email.
         this.tipoCliente = tipoCliente; // Asigna el tipo de cliente.
         this.emailConfirmacionEnviado = emailConfirmacionEnviado; // Asigna si se envió el email.
         this.enviadoDelegacion = enviadoDelegacion; // Asigna si se envió a delegación.
         this.fechaAlta = fechaAlta; // Asigna la fecha de alta.
-    } // Fin del constructor.
+    } // Fin del constructor completo.
 
     public int getIdCliente() { // Obtiene idCliente.
         return idCliente; // Devuelve idCliente.
@@ -116,6 +125,14 @@ public class Cliente { // Declara la clase pública Cliente.
     public void setDireccion(String direccion) { // Establece direccion.
         this.direccion = direccion; // Asigna direccion.
     } // Fin de setDireccion.
+
+    public String getLocalidad() { // Obtiene localidad.
+        return localidad; // Devuelve localidad.
+    } // Fin de getLocalidad.
+
+    public void setLocalidad(String localidad) { // Establece localidad.
+        this.localidad = localidad; // Asigna localidad.
+    } // Fin de setLocalidad.
 
     public int getTelefono() { // Obtiene telefono.
         return telefono; // Devuelve telefono.
