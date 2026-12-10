@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DecaSportApp</string>
+    <string name="login_subtitulo">Sign in to continue</string>
+    <string name="login_usuario">Username</string>
+    <string name="login_password">Password</string>
+    <string name="login_entrar">Sign in</string>
+    <string name="login_vacio">Enter username and password</string>
+    <string name="login_error">Invalid username or password</string>
+    <string name="bienvenida">Welcome, %1$s</string>
+    <string name="cerrar_sesion">Log out</string>
+</resources>

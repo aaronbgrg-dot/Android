@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="titulo_clientes_partners">Clientes / Partners</string>
+    <string name="buscar_cliente_partner">Buscar cliente/partner</string>
+    <string name="hint_nombre">Nombre</string>
+    <string name="label_localidad">Localidad</string>
+    <string name="hint_localidad">Introduce la localidad</string>
+    <string name="todas_las_localidades">Todas</string>
+    <string name="btn_dar_de_alta">Dar de alta</string>
+    <string name="error_nombre_obligatorio">Introduce un nombre</string>
+    <string name="error_localidad_obligatoria">Introduce una localidad</string>
+    <string name="msg_cliente_guardado">Cliente/partner dado de alta</string>
+
+    <string name="titulo_alta_cliente">Alta de nuevo cliente/partner</string>
+    <string name="label_nombre">Nombre</string>
+    <string name="hint_nombre_cliente">Nombre del cliente/partner</string>
+    <string name="label_direccion">Dirección</string>
+    <string name="hint_direccion">Dirección o localidad</string>
+    <string name="label_telefono">Teléfono</string>
+    <string name="hint_telefono">600000000</string>
+    <string name="label_email">Email</string>
+    <string name="hint_email">correo@ejemplo.com</string>
+    <string name="info_alta_cliente">Se asociará al comercial conectado y se simulará el email de confirmación.</string>
+    <string name="transicion_clientes">Clientes / Partners</string>
+</resources>

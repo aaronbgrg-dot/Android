@@ -47,7 +47,7 @@
         android:id="@+id/btnClientesPartners"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Clientes / Partners" />
+        android:text="@string/transicion_clientes" />
 
 
 

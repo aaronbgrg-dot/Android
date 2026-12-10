@@ -5,20 +5,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F6F9"> <!-- Fondo gris claro general de la pantalla -->
+    android:background="#F4F6F9">
 
     <!-- Barra superior fija con el título de la sección -->
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#102A43"> <!-- Azul oscuro corporativo -->
+        android:background="#102A43">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbarClientesPartners"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:navigationIcon="@android:drawable/ic_menu_revert"
-            app:title="Clientes / Partners"
+            app:title="@string/titulo_clientes_partners"
             app:titleTextColor="@android:color/white" />
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -39,7 +39,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Buscar cliente/partner"
+                android:text="@string/buscar_cliente_partner"
                 android:textColor="#334E68"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -52,7 +52,7 @@
                 android:layout_marginTop="6dp"
                 android:background="@android:drawable/edit_text"
                 android:backgroundTint="@android:color/white"
-                android:hint="Nombre"
+                android:hint="@string/hint_nombre"
                 android:inputType="text"
                 android:paddingHorizontal="12dp"
                 android:textColor="#102A43"
@@ -64,7 +64,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Localidad"
+                android:text="@string/label_localidad"
                 android:textColor="#334E68"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -84,7 +84,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:nestedScrollingEnabled="false" /> <!-- Deja el scroll al NestedScrollView -->
+                android:nestedScrollingEnabled="false" />
 
             <!-- Tarjeta inferior para dar de alta un nuevo cliente/partner -->
             <com.google.android.material.card.MaterialCardView
@@ -104,7 +104,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Alta de nuevo cliente/partner"
+                        android:text="@string/titulo_alta_cliente"
                         android:textColor="#102A43"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -114,7 +114,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:text="Nombre"
+                        android:text="@string/label_nombre"
                         android:textColor="#334E68"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -125,7 +125,7 @@
                         android:layout_height="46dp"
                         android:layout_marginTop="4dp"
                         android:background="@android:drawable/edit_text"
-                        android:hint="Nombre del cliente/partner"
+                        android:hint="@string/hint_nombre_cliente"
                         android:inputType="textCapWords"
                         android:paddingHorizontal="12dp"
                         android:textSize="14sp" />
@@ -135,14 +135,14 @@
                         android:id="@+id/tvLabelLocalidad"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Localidad" />
+                        android:text="@string/label_localidad" />
 
                     <!-- Campo de texto (EditText) para escribir la localidad del nuevo cliente -->
                     <EditText
                         android:id="@+id/etLocalidad"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Introduce la localidad"
+                        android:hint="@string/hint_localidad"
                         android:inputType="textCapWords" />
 
                     <!-- Campo: Dirección -->
@@ -150,7 +150,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Dirección"
+                        android:text="@string/label_direccion"
                         android:textColor="#334E68"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -161,7 +161,7 @@
                         android:layout_height="46dp"
                         android:layout_marginTop="4dp"
                         android:background="@android:drawable/edit_text"
-                        android:hint="Dirección o localidad"
+                        android:hint="@string/hint_direccion"
                         android:inputType="textPostalAddress"
                         android:paddingHorizontal="12dp"
                         android:textSize="14sp" />
@@ -185,7 +185,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Teléfono"
+                                android:text="@string/label_telefono"
                                 android:textColor="#334E68"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -196,7 +196,7 @@
                                 android:layout_height="46dp"
                                 android:layout_marginTop="4dp"
                                 android:background="@android:drawable/edit_text"
-                                android:hint="600000000"
+                                android:hint="@string/hint_telefono"
                                 android:inputType="phone"
                                 android:paddingHorizontal="12dp"
                                 android:textSize="14sp" />
@@ -213,7 +213,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Email"
+                                android:text="@string/label_email"
                                 android:textColor="#334E68"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
@@ -224,7 +224,7 @@
                                 android:layout_height="46dp"
                                 android:layout_marginTop="4dp"
                                 android:background="@android:drawable/edit_text"
-                                android:hint="correo@ejemplo.com"
+                                android:hint="@string/hint_email"
                                 android:inputType="textEmailAddress"
                                 android:paddingHorizontal="12dp"
                                 android:textSize="14sp" />
@@ -237,7 +237,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Se asociará al comercial conectado y se simulará el email de confirmación."
+                        android:text="@string/info_alta_cliente"
                         android:textColor="#627D98"
                         android:textSize="12sp" />
 
@@ -248,7 +248,7 @@
                         android:layout_height="48dp"
                         android:layout_marginTop="14dp"
                         android:backgroundTint="#C2410C"
-                        android:text="Dar de alta"
+                        android:text="@string/btn_dar_de_alta"
                         android:textColor="@android:color/white"
                         android:textStyle="bold"
                         app:cornerRadius="8dp" />

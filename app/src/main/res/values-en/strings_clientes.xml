@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="titulo_clientes_partners">Clients / Partners</string>
+    <string name="buscar_cliente_partner">Search client/partner</string>
+    <string name="hint_nombre">Name</string>
+    <string name="label_localidad">City / Town</string>
+    <string name="hint_localidad">Enter city or town</string>
+    <string name="todas_las_localidades">All</string>
+    <string name="btn_dar_de_alta">Add client</string>
+    <string name="error_nombre_obligatorio">Enter a name</string>
+    <string name="error_localidad_obligatoria">Enter a city or town</string>
+    <string name="msg_cliente_guardado">Client/partner added</string>
+
+    <string name="titulo_alta_cliente">New client/partner registration</string>
+    <string name="label_nombre">Name</string>
+    <string name="hint_nombre_cliente">Client/partner name</string>
+    <string name="label_direccion">Address</string>
+    <string name="hint_direccion">Address or city</string>
+    <string name="label_telefono">Phone</string>
+    <string name="hint_telefono">600000000</string>
+    <string name="label_email">Email</string>
+    <string name="hint_email">mail@example.com</string>
+    <string name="info_alta_cliente">It will be assigned to the signed-in sales rep and the confirmation email will be simulated.</string>
+    <string name="transicion_clientes">Clients / Partners</string>
+</resources>

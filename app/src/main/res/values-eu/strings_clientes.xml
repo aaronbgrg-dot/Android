@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="titulo_clientes_partners">Bezeroak / Bazkideak</string>
+    <string name="buscar_cliente_partner">Bilatu bezeroa/bazkidea</string>
+    <string name="hint_nombre">Izena</string>
+    <string name="label_localidad">Herria</string>
+    <string name="hint_localidad">Idatzi herria</string>
+    <string name="todas_las_localidades">Guztiak</string>
+    <string name="btn_dar_de_alta">Alta eman</string>
+    <string name="error_nombre_obligatorio">Idatzi izen bat</string>
+    <string name="error_localidad_obligatoria">Idatzi herri bat</string>
+    <string name="msg_cliente_guardado">Bezeroa/bazkidea alta emanda</string>
+
+    <string name="titulo_alta_cliente">Bezero/bazkide berriaren alta</string>
+    <string name="label_nombre">Izena</string>
+    <string name="hint_nombre_cliente">Bezeroaren/bazkidearen izena</string>
+    <string name="label_direccion">Helbidea</string>
+    <string name="hint_direccion">Helbidea edo herria</string>
+    <string name="label_telefono">Telefonoa</string>
+    <string name="hint_telefono">600000000</string>
+    <string name="label_email">Emaila</string>
+    <string name="hint_email">posta@adibidea.eus</string>
+    <string name="info_alta_cliente">Konektatutako komertzialari esleituko zaio eta baieztapen-emaila simulatuko da.</string>
+    <string name="transicion_clientes">Bezeroak / Bazkideak</string>
+</resources>

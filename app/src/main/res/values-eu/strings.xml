@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DecaSportApp</string>
+    <string name="login_subtitulo">Hasi saioa jarraitzeko</string>
+    <string name="login_usuario">Erabiltzailea</string>
+    <string name="login_password">Pasahitza</string>
+    <string name="login_entrar">Sartu</string>
+    <string name="login_vacio">Idatzi erabiltzailea eta pasahitza</string>
+    <string name="login_error">Erabiltzailea edo pasahitza okerra</string>
+    <string name="bienvenida">Ongi etorri, %1$s</string>
+    <string name="cerrar_sesion">Saioa itxi</string>
+</resources>

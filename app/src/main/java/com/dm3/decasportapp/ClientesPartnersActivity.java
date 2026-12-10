@@ -29,9 +29,6 @@ import java.util.concurrent.Executors; // Fábrica de ejecutores de hilos.
 // Actividad principal para consultar, filtrar y dar de alta clientes/partners.
 public class ClientesPartnersActivity extends AppCompatActivity { // Declara la clase pública ClientesPartnersActivity.
 
-    // Opción por defecto del Spinner para mostrar todas las localidades sin filtrar.
-    private static final String TODAS_LAS_LOCALIDADES = "Todas"; // Constante con el texto de la opción inicial.
-
     // Hilo único en segundo plano para no bloquear la UI al leer/escribir en Room.
     private final ExecutorService dbExecutor = Executors.newSingleThreadExecutor(); // Ejecutor de base de datos.
     // Lista completa en memoria para filtrar rápido por nombre, localidad o ambos.
@@ -91,9 +88,10 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
         cargarClientes(); // Dispara la lectura inicial de clientes.
     } // Fin de onCreate.
 
-    // Configura el Spinner con la opción inicial "Todas".
+    // Configura el Spinner con la opción inicial traducida ("Todas" / "Guztiak" / "All").
     private void configurarSpinnerLocalidades() { // Inicializa el adaptador de localidades.
-        localidadesDisponibles.add(TODAS_LAS_LOCALIDADES); // Añade la opción por defecto.
+        // CAMBIO 1: opción inicial del Spinner desde strings_clientes.xml.
+        localidadesDisponibles.add(getString(R.string.todas_las_localidades));
         localidadAdapter = new ArrayAdapter<>( // Crea el adaptador con el diseño estándar de Spinner.
                 this, // Contexto de la Activity actual.
                 android.R.layout.simple_spinner_item, // Layout para el elemento seleccionado.
@@ -184,7 +182,8 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
         String seleccionAnterior = (String) spLocalidadBuscar.getSelectedItem(); // Guarda elección actual.
 
         localidadesDisponibles.clear(); // Vacía opciones anteriores.
-        localidadesDisponibles.add(TODAS_LAS_LOCALIDADES); // Mantiene "Todas" como primera opción.
+        // CAMBIO 2: mantiene la opción inicial traducida al reconstruir el Spinner.
+        localidadesDisponibles.add(getString(R.string.todas_las_localidades));
 
         for (Cliente c : todosLosClientes) { // Recorre todos los clientes cargados.
             // Comprueba que getLocalidad() exista con ese nombre en tu clase Cliente.
@@ -213,10 +212,11 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
     private void aplicarFiltros() { // Filtra los clientes mostrados en el RecyclerView.
         String textoNombre = etBuscarCliente.getText().toString().trim().toLowerCase(); // Texto buscado.
         String localidadSeleccionada = (String) spLocalidadBuscar.getSelectedItem(); // Localidad elegida.
+        // CAMBIO 3: obtiene el texto traducido de "Todas" para no filtrar cuando se elija.
+        String opcionTodas = getString(R.string.todas_las_localidades);
 
-        // Activa filtro de localidad solo si se eligió algo distinto de "Todas".
-        boolean filtrarPorLocalidad = localidadSeleccionada != null // Comprueba que haya selección.
-                && !TODAS_LAS_LOCALIDADES.equalsIgnoreCase(localidadSeleccionada); // Excluye "Todas".
+        boolean filtrarPorLocalidad = localidadSeleccionada != null
+                && !opcionTodas.equalsIgnoreCase(localidadSeleccionada);
         String locFiltro = filtrarPorLocalidad ? localidadSeleccionada.trim().toLowerCase() : ""; // Normaliza filtro.
 
         List<Cliente> resultado = new ArrayList<>(); // Lista filtrada que se mostrará en pantalla.
@@ -244,13 +244,15 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
         String email = etEmailCliente.getText().toString().trim(); // Lee email.
 
         if (nombre.isEmpty()) { // El nombre es obligatorio para dar de alta.
-            etNombreCliente.setError("Introduce un nombre"); // Muestra error en el campo.
+            // CAMBIO 4: error de nombre obligatorio traducido.
+            etNombreCliente.setError(getString(R.string.error_nombre_obligatorio));
             etNombreCliente.requestFocus(); // Enfoca el campo nombre.
             return; // Cancela el guardado.
         } // Cierra validación de nombre.
 
         if (localidad.isEmpty()) { // Comprueba que se haya introducido una localidad.
-            etLocalidad.setError("Introduce una localidad"); // Muestra error en el campo de localidad.
+            // CAMBIO 5: error de localidad obligatoria traducido.
+            etLocalidad.setError(getString(R.string.error_localidad_obligatoria));
             etLocalidad.requestFocus(); // Enfoca el campo localidad.
             return; // Cancela el guardado si falta la localidad.
         } // Cierra validación de localidad.
@@ -283,7 +285,8 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
 
             runOnUiThread(() -> { // Vuelve al hilo principal para limpiar y recargar.
                 limpiarFormulario(); // Vacía los campos tras guardar.
-                Toast.makeText(this, "Cliente/partner dado de alta", Toast.LENGTH_SHORT).show(); // Avisa al usuario.
+                // CAMBIO 6: mensaje de confirmación traducido.
+                Toast.makeText(this, getString(R.string.msg_cliente_guardado), Toast.LENGTH_SHORT).show();
                 cargarClientes(); // Actualiza la lista desde Room.
             }); // Cierra runOnUiThread.
         }); // Cierra dbExecutor.execute.
