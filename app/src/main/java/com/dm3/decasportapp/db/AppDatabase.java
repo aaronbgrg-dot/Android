@@ -44,18 +44,28 @@ public abstract class AppDatabase extends RoomDatabase { // abstract: Room gener
         return INSTANCE; // Devuelve siempre la misma instancia
     }
 
-    /** Se ejecuta una sola vez, cuando la base de datos se crea por primera vez. */
-    private static final RoomDatabase.Callback SEED = new RoomDatabase.Callback() { // Callback: Room lo avisa en ciertos momentos
+    /** Se ejecuta al crear la base de datos y al abrirla para garantizar que existen los datos iniciales. */
+    private static final RoomDatabase.Callback SEED = new RoomDatabase.Callback() {
         @Override
-        public void onCreate(@NonNull SupportSQLiteDatabase db) { // Se llama solo al crear la base de datos por primera vez
-            super.onCreate(db);                                    // Llama al comportamiento original de Room
-            // usuarios.id_delegacion es NOT NULL con FK, así que hace falta una delegación.
-            db.execSQL("INSERT INTO delegaciones (nombre, direccion, telefono, email) " + // Inserta una delegación provisional (será la nº 1)
-                    "VALUES ('Delegación Central', 'Pendiente', '000000000', 'central@decasport.com')");
-            String hash = Usuario.hash(PASSWORD_INICIAL);          // Calcula el hash de "1234" una sola vez
-            for (String[] u : USUARIOS) {                          // Recorre la lista de los 5 usuarios
-                db.execSQL("INSERT INTO usuarios (id_delegacion, nombre_completo, username, password_hash, activo) " + // Inserta un usuario...
-                        "VALUES (1, ?, ?, ?, 1)", new Object[]{u[0], u[1], hash}); // ...delegación 1, y los ? se sustituyen por nombre, username y hash
+        public void onCreate(@NonNull SupportSQLiteDatabase db) {
+            super.onCreate(db);
+            insertarDatosIniciales(db);
+        }
+
+        @Override
+        public void onOpen(@NonNull SupportSQLiteDatabase db) {
+            super.onOpen(db);
+            insertarDatosIniciales(db);
+        }
+
+        private void insertarDatosIniciales(SupportSQLiteDatabase db) {
+            // Inserta la delegación 1 si aún no existe
+            db.execSQL("INSERT OR IGNORE INTO delegaciones (id_delegacion, nombre, direccion, telefono, email) " +
+                    "VALUES (1, 'Delegación Central', 'Pendiente', '000000000', 'central@decasport.com')");
+            String hash = Usuario.hash(PASSWORD_INICIAL);
+            for (String[] u : USUARIOS) {
+                db.execSQL("INSERT OR IGNORE INTO usuarios (id_delegacion, nombre_completo, username, password_hash, activo) " +
+                        "VALUES (1, ?, ?, ?, 1)", new Object[]{u[0], u[1], hash});
             }
         }
     };

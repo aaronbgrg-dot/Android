@@ -2,8 +2,6 @@ package com.dm3.decasportapp; // Paquete principal de la app
 
 import android.content.Intent; // Intent para abrir pantallas y leer extras
 import android.os.Bundle;      // Datos de estado de la Activity
-import android.view.View;      // Clase base de las vistas
-import android.widget.Button;  // Botón
 import android.widget.TextView;// Etiqueta de texto
 
 import androidx.activity.EdgeToEdge;             // Modo pantalla completa
@@ -12,7 +10,18 @@ import androidx.core.graphics.Insets;            // Márgenes de las barras del 
 import androidx.core.view.ViewCompat;            // Compatibilidad de vistas
 import androidx.core.view.WindowInsetsCompat;    // Información de las barras del sistema
 
-public class MainActivity extends AppCompatActivity { // Pantalla principal, a la que se llega tras el login
+/**
+ * MENÚ PRINCIPAL: pantalla a la que se llega tras el login.
+ * Muestra un botón por cada opción de la app y abre la pantalla correspondiente
+ * pasándole los datos de la sesión (USUARIO_ID y DELEGACION_ID).
+ *
+ * Para añadir una opción nueva: 1) botón en activity_main.xml, 2) texto en strings_menu.xml (es/en/eu),
+ * 3) declarar la Activity en el AndroidManifest y 4) una línea con abrirSeccion(...) aquí.
+ */
+public class MainActivity extends AppCompatActivity { // Pantalla principal (menú)
+
+    private int idUsuario = -1;    // Id del comercial conectado (se recibe de LoginActivity)
+    private int idDelegacion = -1; // Id de su delegación (se recibe de LoginActivity)
 
     @Override
     protected void onCreate(Bundle savedInstanceState) { // Se ejecuta al crearse la pantalla
@@ -27,43 +36,37 @@ public class MainActivity extends AppCompatActivity { // Pantalla principal, a l
         });
 
         // Datos recibidos desde LoginActivity
-        Intent intent = getIntent();                            // Recupera el Intent que abrió esta pantalla
-        String nombre = intent.getStringExtra("NOMBRE");        // Lee el extra de texto NOMBRE
-        int idUsuario = intent.getIntExtra("USUARIO_ID", -1);   // Lee el id del usuario (-1 si no llega)
-        int idDelegacion = intent.getIntExtra("DELEGACION_ID", -1); // Lee la delegación (-1 si no llega). Aún no se usa; servirá más adelante
+        Intent intent = getIntent();                                  // Recupera el Intent que abrió esta pantalla
+        String nombre = intent.getStringExtra("NOMBRE");              // Lee el extra de texto NOMBRE
+        idUsuario = intent.getIntExtra("USUARIO_ID", -1);             // Lee el id del usuario (-1 si no llega)
+        idDelegacion = intent.getIntExtra("DELEGACION_ID", -1);       // Lee la delegación (-1 si no llega)
 
-        TextView tvBienvenida = findViewById(R.id.tvBienvenida);        // Enlaza con el TextView del saludo
-        tvBienvenida.setText(getString(R.string.bienvenida, nombre));   // Escribe "Bienvenido, <nombre>" (el %1$s del string se sustituye por nombre)
+        TextView tvBienvenida = findViewById(R.id.tvBienvenida);      // Enlaza con el TextView del saludo
+        tvBienvenida.setText(getString(R.string.bienvenida, nombre)); // Escribe "Bienvenido, <nombre>"
 
-        // Busca en activity_main.xml el botón con id btnClientesPartners y lo guarda en una variable
-        Button btnClientesPartners = findViewById(R.id.btnClientesPartners);
+        // Cada botón del menú abre su pantalla. Si alguien aún no ha hecho la suya, abre la pantalla "en construcción".
+        findViewById(R.id.btnAgenda).setOnClickListener(v -> abrirSeccion(AgendaActivity.class));                       // Agenda de visitas
+        findViewById(R.id.btnClientesPartners).setOnClickListener(v -> abrirSeccion(ClientesPartnersActivity.class));   // Clientes / Partners
+        findViewById(R.id.btnCatalogo).setOnClickListener(v -> abrirSeccion(CatalogoActivity.class));                   // Catálogo de productos
+        findViewById(R.id.btnPedidos).setOnClickListener(v -> abrirSeccion(PedidosActivity.class));                     // Realizar pedidos
+        findViewById(R.id.btnEnviarDelegacion).setOnClickListener(v -> abrirSeccion(EnviarDelegacionActivity.class));   // Enviar a delegación
+        findViewById(R.id.btnGestion).setOnClickListener(v -> abrirSeccion(GestionActivity.class));                     // Consultas, altas, bajas y modificaciones
 
-        // Configura qué ocurre cuando el usuario pulsa el botón btnClientesPartners (v es la vista pulsada)
-        btnClientesPartners.setOnClickListener(v -> {
-
-            // Crea un Intent llamado clientesIntent para abrir ClientesPartnersActivity desde MainActivity (sin chocar con el Intent anterior)
-            Intent clientesIntent = new Intent(MainActivity.this, ClientesPartnersActivity.class);
-
-            // Adjunta al Intent el ID del usuario conectado bajo la clave "USUARIO_ID"
-            clientesIntent.putExtra("USUARIO_ID", idUsuario);
-
-            // Adjunta al Intent el ID de delegación bajo la clave "DELEGACION_ID"
-            clientesIntent.putExtra("DELEGACION_ID", idDelegacion);
-
-            // Lanza ClientesPartnersActivity y abre la pantalla de clientes/partners
-            startActivity(clientesIntent);
-
-        // Cierra el listener del clic y termina la sentencia
+        findViewById(R.id.btnCerrarSesion).setOnClickListener(v -> { // Qué hacer al pulsar "Cerrar sesión"
+            Intent volver = new Intent(MainActivity.this, LoginActivity.class); // Intent explícito de vuelta al login
+            startActivity(volver); // Abre el login
+            finish();              // Cierra el menú para no poder volver con "atrás" sin iniciar sesión
         });
+    }
 
-        Button btnCerrarSesion = findViewById(R.id.btnCerrarSesion);    // Enlaza con el botón de cerrar sesión
-        btnCerrarSesion.setOnClickListener(new View.OnClickListener() { // Qué hacer al pulsarlo
-            @Override
-            public void onClick(View v) {
-                Intent volver = new Intent(MainActivity.this, LoginActivity.class); // Intent explícito de vuelta al login
-                startActivity(volver); // Abre el login
-                finish();              // Cierra MainActivity para no poder volver con "atrás" sin iniciar sesión
-            }
-        });
+    /**
+     * Abre una pantalla del menú pasándole los datos de la sesión.
+     * @param destino clase de la Activity que se quiere abrir (por ejemplo CatalogoActivity.class)
+     */
+    private void abrirSeccion(Class<?> destino) {
+        Intent i = new Intent(MainActivity.this, destino); // Intent explícito hacia la pantalla elegida
+        i.putExtra("USUARIO_ID", idUsuario);               // Pasa el id del comercial conectado
+        i.putExtra("DELEGACION_ID", idDelegacion);         // Pasa el id de su delegación
+        startActivity(i);                                  // Abre la pantalla
     }
 }

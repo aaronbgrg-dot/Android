@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_subtitulo">Aukeratu aukera bat</string>
+    <string name="menu_agenda">Agenda</string>
+    <string name="menu_catalogo">Katalogoa</string>
+    <string name="menu_pedidos">Eskaerak</string>
+    <string name="menu_enviar_delegacion">Bidali ordezkaritzara</string>
+    <string name="menu_gestion">Bazkideen eta eskaeren kudeaketa</string>
+    <string name="titulo_agenda">Bisiten agenda</string>
+    <string name="titulo_catalogo">Produktuen katalogoa</string>
+    <string name="titulo_pedidos">Eskaera berria</string>
+    <string name="titulo_enviar_delegacion">Bidali ordezkaritzara</string>
+    <string name="titulo_gestion">Bazkideen eta eskaeren kudeaketa</string>
+    <string name="seccion_en_construccion">Atal hau eraikitzen ari da</string>
+</resources>

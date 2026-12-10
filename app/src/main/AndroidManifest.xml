@@ -53,6 +53,23 @@
         <activity
             android:name=".ClientesPartnersActivity"
             android:exported="false" />
+
+        <!-- Pantallas de las opciones del menú (de momento "en construcción"; cada compañero implementa la suya) -->
+        <activity
+            android:name=".AgendaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CatalogoActivity"
+            android:exported="false" />
+        <activity
+            android:name=".PedidosActivity"
+            android:exported="false" />
+        <activity
+            android:name=".EnviarDelegacionActivity"
+            android:exported="false" />
+        <activity
+            android:name=".GestionActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
