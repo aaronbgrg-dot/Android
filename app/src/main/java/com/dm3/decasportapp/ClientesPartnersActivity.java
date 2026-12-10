@@ -269,11 +269,13 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
         } // Cierra comprobación de teléfono no vacío.
 
         final int telFinal = telefonoNumero; // Copia final para usar dentro del hilo secundario.
+        final int idUser = idUsuarioSesion > 0 ? idUsuarioSesion : 1;
+        final int idDeleg = idDelegacionSesion > 0 ? idDelegacionSesion : 1;
 
         dbExecutor.execute(() -> { // Ejecuta inserción fuera del hilo principal.
             Cliente nuevo = new Cliente(); // Crea una nueva instancia de Cliente.
-            nuevo.setIdUsuario(idUsuarioSesion); // Asigna el ID de usuario recibido desde MainActivity.
-            nuevo.setIdDelegacion(idDelegacionSesion); // Asigna el ID de delegación recibido desde MainActivity.
+            nuevo.setIdUsuario(idUser); // Asigna el ID de usuario recibido desde MainActivity (o 1 por defecto).
+            nuevo.setIdDelegacion(idDeleg); // Asigna el ID de delegación recibido desde MainActivity (o 1 por defecto).
             nuevo.setNombre(nombre); // Asigna el nombre del cliente/partner.
             nuevo.setDireccion(direccion); // Asigna la dirección.
             nuevo.setLocalidad(localidad); // Asigna la localidad introducida.
