@@ -1,61 +1,130 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  PANTALLA PRINCIPAL (a la que se llega tras el login).
+  PANTALLA PRINCIPAL = MENÚ DE OPCIONES (a la que se llega tras el login).
 
-  LinearLayout: apila sus hijos uno debajo de otro.
-    xmlns:android / xmlns:tools   -> espacios de nombres (prefijos android: y tools:)
-    android:id="@+id/main"        -> identificador; MainActivity lo usa para los márgenes de las barras del sistema
-    layout_width="match_parent"   -> todo el ancho
-    layout_height="match_parent"  -> todo el alto
-    android:gravity="center"      -> centra el contenido en horizontal y vertical
-    android:orientation="vertical"-> los hijos van de arriba abajo
-    android:padding="32dp"        -> margen interior de 32dp
-    tools:context=".MainActivity" -> solo para el editor: Activity asociada
+  Raíz: LinearLayout vertical con id "main" (MainActivity le aplica los márgenes de las barras del sistema).
+  Arriba: saludo y subtítulo. En medio: ScrollView con un botón por opción (por si la pantalla es pequeña).
+  Abajo: botón "Cerrar sesión".
+
+  Ids de los botones (los usa MainActivity):
+    btnAgenda, btnClientesPartners, btnCatalogo, btnPedidos, btnEnviarDelegacion, btnGestion, btnCerrarSesion
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
+    android:background="#F4F6F9"
     android:orientation="vertical"
     android:padding="32dp"
     tools:context=".MainActivity">
 
-    <!--
-      TextView (saludo): el texto "Bienvenido, <nombre>" lo escribe MainActivity desde el código.
-        android:id="@+id/tvBienvenida" -> identificador
-        layout_width="wrap_content"    -> ancho justo para el texto
-        layout_height="wrap_content"   -> alto justo
-        android:textSize="24sp"        -> tamaño de letra 24sp
-    -->
+    <!-- Saludo "Bienvenido, <nombre>": el texto lo escribe MainActivity desde el código -->
     <TextView
         android:id="@+id/tvBienvenida"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="24sp" />
+        android:textColor="#102A43"
+        android:textSize="24sp"
+        android:textStyle="bold" />
 
-    <!--
-      Button: botón "Cerrar sesión".
-        android:id="@+id/btnCerrarSesion" -> identificador (el código le asigna el onClick)
-        layout_width / layout_height      -> tamaño justo al contenido
-        layout_marginTop="24dp"           -> separa 24dp del saludo
-        android:text="@string/cerrar_sesion" -> texto del botón (strings.xml)
-    -->
-
-    <Button
-        android:id="@+id/btnClientesPartners"
-        android:layout_width="wrap_content"
+    <!-- Subtítulo: invita a elegir una opción -->
+    <TextView
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/transicion_clientes" />
+        android:layout_marginTop="4dp"
+        android:text="@string/menu_subtitulo"
+        android:textColor="#334E68"
+        android:textSize="15sp" />
 
+    <!-- Lista de opciones; weight=1 hace que ocupe el espacio sobrante y empuje "Cerrar sesión" abajo -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="16dp"
+        android:layout_weight="1"
+        android:fillViewport="false">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-    <Button
+            <!-- Opción 1: Agenda de visitas -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAgenda"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:text="@string/menu_agenda"
+                app:backgroundTint="#102A43"
+                app:icon="@android:drawable/ic_menu_my_calendar"
+                app:iconGravity="textStart" />
+
+            <!-- Opción 2: Clientes / Partners (pantalla ya existente) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnClientesPartners"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/transicion_clientes"
+                app:backgroundTint="#102A43"
+                app:icon="@android:drawable/ic_menu_myplaces"
+                app:iconGravity="textStart" />
+
+            <!-- Opción 3: Catálogo de productos -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCatalogo"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/menu_catalogo"
+                app:backgroundTint="#102A43"
+                app:icon="@android:drawable/ic_menu_gallery"
+                app:iconGravity="textStart" />
+
+            <!-- Opción 4: Realizar pedidos -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPedidos"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/menu_pedidos"
+                app:backgroundTint="#102A43"
+                app:icon="@android:drawable/ic_menu_add"
+                app:iconGravity="textStart" />
+
+            <!-- Opción 5: Enviar a la delegación -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEnviarDelegacion"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/menu_enviar_delegacion"
+                app:backgroundTint="#102A43"
+                app:icon="@android:drawable/ic_menu_send"
+                app:iconGravity="textStart" />
+
+            <!-- Opción 6: Gestión (consultas, altas, bajas y modificaciones) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGestion"
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/menu_gestion"
+                app:backgroundTint="#102A43"
+                app:icon="@android:drawable/ic_menu_manage"
+                app:iconGravity="textStart" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Cerrar sesión: botón con borde, separado de las opciones -->
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCerrarSesion"
-        android:layout_width="wrap_content"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="16dp"
         android:text="@string/cerrar_sesion" />
 
 </LinearLayout>

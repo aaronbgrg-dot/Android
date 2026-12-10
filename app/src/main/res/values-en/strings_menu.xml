@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_subtitulo">Choose an option</string>
+    <string name="menu_agenda">Schedule</string>
+    <string name="menu_catalogo">Catalog</string>
+    <string name="menu_pedidos">Orders</string>
+    <string name="menu_enviar_delegacion">Send to branch office</string>
+    <string name="menu_gestion">Manage partners and orders</string>
+    <string name="titulo_agenda">Visit schedule</string>
+    <string name="titulo_catalogo">Product catalog</string>
+    <string name="titulo_pedidos">New order</string>
+    <string name="titulo_enviar_delegacion">Send to branch office</string>
+    <string name="titulo_gestion">Manage partners and orders</string>
+    <string name="seccion_en_construccion">This section is under construction</string>
+</resources>

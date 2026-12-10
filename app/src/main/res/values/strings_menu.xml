@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="menu_subtitulo">Elige una opción</string>
+    <string name="menu_agenda">Agenda</string>
+    <string name="menu_catalogo">Catálogo</string>
+    <string name="menu_pedidos">Pedidos</string>
+    <string name="menu_enviar_delegacion">Enviar a delegación</string>
+    <string name="menu_gestion">Gestión de partners y pedidos</string>
+    <string name="titulo_agenda">Agenda de visitas</string>
+    <string name="titulo_catalogo">Catálogo de productos</string>
+    <string name="titulo_pedidos">Nuevo pedido</string>
+    <string name="titulo_enviar_delegacion">Enviar a delegación</string>
+    <string name="titulo_gestion">Gestión de partners y pedidos</string>
+    <string name="seccion_en_construccion">Esta sección está en construcción</string>
+</resources>
