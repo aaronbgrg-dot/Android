@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalogo_actualizar">Katalogoa eguneratu</string>
+    <string name="catalogo_vacio">Ez dago artikulurik katalogoan</string>
+    <string name="catalogo_ultima_sync">Azken eguneratzea: %1$s</string>
+    <string name="catalogo_sin_sync">Oraindik ez da sinkronizatu</string>
+    <string name="catalogo_actualizado">Katalogoa eguneratuta (%1$d artikulu)</string>
+    <string name="catalogo_error_red">Ezin da zerbitzariarekin konektatu. Telefonoan gordetako datuak erakusten.</string>
+    <string name="catalogo_error_red_vacio">Ezin izan da katalogoa kargatu. Egiaztatu konexioa eta sakatu Katalogoa eguneratu botoia.</string>
+    <string name="catalogo_codigo">Kodea: %1$s</string>
+    <string name="catalogo_precio">%1$.2f €</string>
+    <string name="catalogo_existencias">Stocka: %1$d</string>
+    <string name="catalogo_agotado">Agortuta</string>
+</resources>

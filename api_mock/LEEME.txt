@@ -1,0 +1,16 @@
+SERVIDOR DE PRUEBA PARA EL CATÁLOGO (API REST falsa con json-server)
+====================================================================
+Requisito: tener Node.js instalado.
+
+1) Abre una terminal dentro de esta carpeta (api_mock).
+2) Ejecuta:
+      npx json-server@0.17.4 --watch db.json --host 0.0.0.0 --port 3000
+3) Comprueba en el navegador del PC:  http://localhost:3000/productos?id_delegacion=1
+   (debe salir una lista JSON con 12 artículos).
+4) La app, desde el emulador, usa http://10.0.2.2:3000/ (ya configurado en RetrofitClient.BASE_URL).
+   Con un móvil real: cambia BASE_URL por la IP de tu PC (ej. http://192.168.1.20:3000/).
+
+Para probar el modo sin conexión: abre el catálogo una vez con el servidor encendido,
+apaga el servidor y pulsa "Actualizar": la app seguirá mostrando los datos guardados en SQLite.
+
+Los usuarios del login pertenecen a la delegación 1, así que verán los 12 artículos de id_delegacion=1.

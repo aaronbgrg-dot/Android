@@ -38,6 +38,8 @@ dependencies {
     implementation(libs.material)
     implementation(libs.room.common)
     implementation(libs.room.runtime)
+    implementation(libs.glide) // Descarga y cachea las imágenes del catálogo
+    implementation(libs.recyclerview) // Lista desplazable del catálogo
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Catálogo de productos (código, nombre, imagen, precio y existencias).
-  PANTALLA PENDIENTE: de momento solo tiene la barra superior con el botón atrás y un aviso.
-  Quien implemente esta sección debe sustituir el TextView central por su diseño
-  (se mantiene la barra superior para que todas las pantallas se vean igual).
+  Estructura: barra superior (igual que el resto de pantallas) + botón "Actualizar catálogo" + texto de última actualización
+  + barra de progreso + mensaje de estado/error + lista (RecyclerView) con aviso de "lista vacía".
+  Ids usados por CatalogoActivity: toolbarCatalogo, tvUltimaSync, btnActualizarCatalogo, progressCatalogo,
+  tvEstadoCatalogo, rvCatalogo, tvVacioCatalogo.
 -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -28,14 +29,82 @@
             app:titleTextColor="@android:color/white" />
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Aviso temporal: sustituir por el contenido real de la pantalla -->
-    <TextView
+    <!-- Contenido: se coloca debajo de la barra superior gracias al layout_behavior -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center"
-        android:padding="32dp"
-        android:text="@string/seccion_en_construccion"
-        android:textColor="#334E68"
-        android:textSize="16sp"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+        android:orientation="vertical"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <!-- Botón "Actualizar catálogo": ocupa todo el ancho, justo debajo de la barra superior -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnActualizarCatalogo"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="16dp"
+            android:text="@string/catalogo_actualizar"
+            android:textColor="@android:color/white"
+            app:backgroundTint="#102A43" />
+
+        <!-- Texto con la fecha de la última sincronización con la API -->
+        <TextView
+            android:id="@+id/tvUltimaSync"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="16dp"
+            android:textColor="#334E68"
+            android:textSize="13sp" />
+
+        <!-- Barra de progreso (oculta hasta que empieza una descarga) -->
+        <ProgressBar
+            android:id="@+id/progressCatalogo"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:indeterminate="true"
+            android:visibility="gone" />
+
+        <!-- Mensaje de estado / error (oculto por defecto) -->
+        <TextView
+            android:id="@+id/tvEstadoCatalogo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="16dp"
+            android:textColor="#B00020"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <!-- Lista + aviso de lista vacía superpuesto -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvCatalogo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingTop="8dp"
+                android:paddingBottom="16dp" />
+
+            <TextView
+                android:id="@+id/tvVacioCatalogo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:padding="32dp"
+                android:text="@string/catalogo_vacio"
+                android:textColor="#334E68"
+                android:textSize="16sp"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

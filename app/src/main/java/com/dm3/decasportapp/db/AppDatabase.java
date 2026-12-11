@@ -1,6 +1,7 @@
 package com.dm3.decasportapp.db; // Paquete de la clase
 
 import android.content.Context; // Contexto de Android, necesario para crear la base de datos
+import android.database.Cursor;  // Resultado de una consulta (se usa para contar los productos)
 
 import androidx.annotation.NonNull;                   // Indica que un parámetro no es null
 import androidx.room.Database;                        // Marca la clase como la base de datos de Room
@@ -10,11 +11,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase;      // Acceso directo a SQLite
 
 // entities = tablas que tendrá la base de datos; version = número de versión del esquema.
 // exportSchema = false evita que Room genere un archivo JSON con el esquema.
-@Database(entities = {Delegacion.class, Usuario.class, Cliente.class}, version = 2, exportSchema = false)
+@Database(entities = {Delegacion.class, Usuario.class, Cliente.class, Producto.class}, version = 3, exportSchema = false) // version 3: se añade la tabla productos (catálogo)
 public abstract class AppDatabase extends RoomDatabase { // abstract: Room genera la implementación (AppDatabase_Impl)
 
     public abstract UsuarioDao usuarioDao(); // Da acceso al DAO de usuarios; Room implementa este método
     public abstract ClienteDao clienteDao(); // Da acceso al DAO de clientes (partner); Room implementa este método
+    public abstract ProductoDao productoDao(); // Da acceso al DAO de productos (catálogo); Room implementa este método
 
     private static volatile AppDatabase INSTANCE; // Única instancia de la base de datos (Singleton). volatile: visible entre hilos
 
@@ -66,6 +68,25 @@ public abstract class AppDatabase extends RoomDatabase { // abstract: Room gener
             for (String[] u : USUARIOS) {
                 db.execSQL("INSERT OR IGNORE INTO usuarios (id_delegacion, nombre_completo, username, password_hash, activo) " +
                         "VALUES (1, ?, ?, ?, 1)", new Object[]{u[0], u[1], hash});
+            }
+
+            // CATÁLOGO DE EJEMPLO: solo si la tabla productos está vacía. Sirve para ver la pantalla del catálogo
+            // antes de tener API; en cuanto se sincroniza con la API REST, estos artículos se sustituyen por los reales.
+            // (Cuando la API ya funcione se puede borrar todo este bloque.)
+            Cursor c = db.query("SELECT COUNT(*) FROM productos"); // Cuenta cuántos artículos hay
+            int total = 0;                                          // Total de artículos
+            if (c.moveToFirst()) total = c.getInt(0);               // Lee el resultado
+            c.close();                                              // Cierra el cursor
+            if (total == 0) {                                       // Tabla vacía: inserta artículos de ejemplo
+                String[] nombres = {"Balón de fútbol Pro", "Camiseta técnica running", "Zapatillas running", "Raqueta de pádel", "Mochila deportiva 30L", "Botella térmica 750ml"};
+                String[] codigos = {"BAL-001", "CAM-001", "ZAP-001", "RAQ-001", "ACC-001", "ACC-002"};
+                double[] precios = {19.95, 17.90, 69.90, 89.00, 29.90, 12.90};
+                int[] stocks = {40, 60, 18, 0, 33, 70};
+                for (int i = 0; i < nombres.length; i++) {          // Un INSERT por artículo
+                    db.execSQL("INSERT INTO productos (id_producto, id_delegacion, id_categoria, codigo, nombre, imagen_url, precio_venta, stock_inicio_semana, fecha_actualizacion_semana) " +
+                            "VALUES (?, 1, 1, ?, ?, NULL, ?, ?, '2026-12-07')",
+                            new Object[]{i + 1, codigos[i], nombres[i], precios[i], stocks[i]});
+                }
             }
         }
     };

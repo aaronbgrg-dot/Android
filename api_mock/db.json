@@ -1,0 +1,160 @@
+{
+  "productos": [
+    {
+      "id": 1,
+      "id_producto": 1,
+      "id_delegacion": 1,
+      "id_categoria": 1,
+      "codigo": "BAL-001",
+      "nombre": "Balón de fútbol Pro",
+      "imagen_url": "https://picsum.photos/seed/balon/200",
+      "precio_venta": 19.95,
+      "stock_inicio_semana": 40,
+      "fecha_actualizacion_semana": "2026-12-07"
+    },
+    {
+      "id": 2,
+      "id_producto": 2,
+      "id_delegacion": 1,
+      "id_categoria": 1,
+      "codigo": "BAL-002",
+      "nombre": "Balón de baloncesto",
+      "imagen_url": "https://picsum.photos/seed/basket/200",
+      "precio_venta": 24.5,
+      "stock_inicio_semana": 25,
+      "fecha_actualizacion_semana": "2026-12-07"
+    },
+    {
+      "id": 3,
+      "id_producto": 3,
+      "id_delegacion": 1,
+      "id_categoria": 2,
+      "codigo": "CAM-001",
+      "nombre": "Camiseta técnica running",
+      "imagen_url": "https://picsum.photos/seed/camiseta/200",
+      "precio_venta": 17.9,
+      "stock_inicio_semana": 60,
+      "fecha_actualizacion_semana": "2026-12-07"
+    },
+    {
+      "id": 4,
+      "id_producto": 4,
+      "id_delegacion": 1,
+      "id_categoria": 2,
+      "codigo": "CAM-002",
+      "nombre": "Camiseta de equipo",
+      "imagen_url": "https://picsum.photos/seed/equipo/200",
+      "precio_venta": 22.0,
+      "stock_inicio_semana": 0,
+      "fecha_actualizacion_semana": "2026-12-07"
+    },
+    {
+      "id": 5,
+      "id_producto": 5,
+      "id_delegacion": 1,
+      "id_categoria": 3,
+      "codigo": "ZAP-001",
+      "nombre": "Zapatillas running",
+      "imagen_url": "https://picsum.photos/seed/zapas/200",
+      "precio_venta": 69.9,
+      "stock_inicio_semana": 18,
+      "fecha_actualizacion_semana": "2026-12-07"
+    },
+    {
+      "id": 6,
+      "id_producto": 6,
+      "id_delegacion": 1,
+      "id_categoria": 3,
+      "codigo": "ZAP-002",
+      "nombre": "Botas de fútbol",
+      "imagen_url": "https://picsum.photos/seed/botas/200",
+      "precio_venta": 54.9,
+      "stock_inicio_semana": 12,
+      "fecha_actualizacion_semana": "2026-12-07"
+    },
+    {
+      "id": 7,
+      "id_producto": 7,
+      "id_delegacion": 1,
+      "id_categoria": 4,
+      "codigo": "RAQ-001",
+      "nombre": "Raqueta de pádel",
+      "imagen_url": "https://picsum.photos/seed/padel/200",
+      "precio_venta": 89.0,
+      "stock_inicio_semana": 9,
+      "fecha_actualizacion_semana": "2026-12-07"
+    },
+    {
+      "id": 8,
+      "id_producto": 8,
+      "id_delegacion": 1,
+      "id_categoria": 4,
+      "codigo": "RAQ-002",
+      "nombre": "Pala de pádel iniciación",
+      "imagen_url": "https://picsum.photos/seed/pala/200",
+      "precio_venta": 45.5,
+      "stock_inicio_semana": 0,
+      "fecha_actualizacion_semana": "2026-12-07"
+    },
+    {
+      "id": 9,
+      "id_producto": 9,
+      "id_delegacion": 1,
+      "id_categoria": 5,
+      "codigo": "ACC-001",
+      "nombre": "Mochila deportiva 30L",
+      "imagen_url": "https://picsum.photos/seed/mochila/200",
+      "precio_venta": 29.9,
+      "stock_inicio_semana": 33,
+      "fecha_actualizacion_semana": "2026-12-07"
+    },
+    {
+      "id": 10,
+      "id_producto": 10,
+      "id_delegacion": 1,
+      "id_categoria": 5,
+      "codigo": "ACC-002",
+      "nombre": "Botella térmica 750ml",
+      "imagen_url": "https://picsum.photos/seed/botella/200",
+      "precio_venta": 12.9,
+      "stock_inicio_semana": 70,
+      "fecha_actualizacion_semana": "2026-12-07"
+    },
+    {
+      "id": 11,
+      "id_producto": 11,
+      "id_delegacion": 1,
+      "id_categoria": 5,
+      "codigo": "ACC-003",
+      "nombre": "Muñequeras (par)",
+      "imagen_url": "https://picsum.photos/seed/munequera/200",
+      "precio_venta": 6.5,
+      "stock_inicio_semana": 120,
+      "fecha_actualizacion_semana": "2026-12-07"
+    },
+    {
+      "id": 12,
+      "id_producto": 12,
+      "id_delegacion": 1,
+      "id_categoria": 5,
+      "codigo": "ACC-004",
+      "nombre": "Calcetines deportivos pack 3",
+      "imagen_url": null,
+      "precio_venta": 9.95,
+      "stock_inicio_semana": 85,
+      "fecha_actualizacion_semana": "2026-12-07"
+    },
+    {
+      "id": 13,
+      "id_producto": 1,
+      "id_delegacion": 2,
+      "id_categoria": 1,
+      "codigo": "BAL-001",
+      "nombre": "Balón de fútbol Pro",
+      "imagen_url": "https://picsum.photos/seed/balon/200",
+      "precio_venta": 19.95,
+      "stock_inicio_semana": 10,
+      "fecha_actualizacion_semana": "2026-12-07"
+    }
+  ]
+}

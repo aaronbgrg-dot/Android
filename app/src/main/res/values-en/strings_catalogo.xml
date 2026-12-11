@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalogo_actualizar">Refresh catalogue</string>
+    <string name="catalogo_vacio">There are no items in the catalogue</string>
+    <string name="catalogo_ultima_sync">Last update: %1$s</string>
+    <string name="catalogo_sin_sync">Not synchronised yet</string>
+    <string name="catalogo_actualizado">Catalogue updated (%1$d items)</string>
+    <string name="catalogo_error_red">No connection to the server. Showing the data saved on the phone.</string>
+    <string name="catalogo_error_red_vacio">The catalogue could not be loaded. Check your connection and tap the Refresh catalogue button.</string>
+    <string name="catalogo_codigo">Code: %1$s</string>
+    <string name="catalogo_precio">%1$.2f €</string>
+    <string name="catalogo_existencias">In stock: %1$d</string>
+    <string name="catalogo_agotado">Out of stock</string>
+</resources>

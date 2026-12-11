@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Catálogo: botones y estados -->
+    <string name="catalogo_actualizar">Actualizar catálogo</string>
+    <string name="catalogo_vacio">No hay artículos en el catálogo</string>
+    <string name="catalogo_ultima_sync">Última actualización: %1$s</string>
+    <string name="catalogo_sin_sync">Sin sincronizar todavía</string>
+    <string name="catalogo_actualizado">Catálogo actualizado (%1$d artículos)</string>
+    <string name="catalogo_error_red">Sin conexión con el servidor. Mostrando los datos guardados en el móvil.</string>
+    <string name="catalogo_error_red_vacio">No se pudo cargar el catálogo. Comprueba la conexión y pulsa el botón Actualizar catálogo.</string>
+    <!-- Catálogo: datos de cada artículo -->
+    <string name="catalogo_codigo">Código: %1$s</string>
+    <string name="catalogo_precio">%1$.2f €</string>
+    <string name="catalogo_existencias">Existencias: %1$d</string>
+    <string name="catalogo_agotado">Agotado</string>
+</resources>
