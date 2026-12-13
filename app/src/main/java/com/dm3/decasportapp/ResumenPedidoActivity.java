@@ -11,7 +11,11 @@ import androidx.annotation.NonNull; // Indica que un parámetro o valor no debe 
 import androidx.appcompat.app.AppCompatActivity; // Clase base de pantallas compatibles en Android.
 import androidx.recyclerview.widget.LinearLayoutManager; // Coloca los elementos del RecyclerView en lista vertical.
 import androidx.recyclerview.widget.RecyclerView; // Lista reciclable eficiente para mostrar filas de datos.
+import com.dm3.decasportapp.db.AppDatabase; // Acceso a la base de datos Room del proyecto.
+import com.dm3.decasportapp.db.Producto; // Entidad que representa un producto del catálogo en Room.
+import java.text.SimpleDateFormat; // Permite dar formato de texto a fechas.
 import java.util.ArrayList; // Implementación de lista dinámica que crece según se añaden elementos.
+import java.util.Date; // Representa la fecha y hora actuales.
 import java.util.List; // Interfaz genérica para trabajar con colecciones ordenadas.
 import java.util.Locale; // Permite formatear números y monedas según una configuración regional.
 
@@ -78,137 +82,168 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
     private Button btnConfirmarPedido; // Botón para confirmar el pedido.
     private Button btnEnviarEmail; // Botón para preparar el envío por correo a delegación.
 
-    @Override // Indica que se sobrescribe el método de inicio del ciclo de vida de la Activity.
-    protected void onCreate(Bundle savedInstanceState) { // Se ejecuta al crear la pantalla.
+    @Override // Sobrescribe el método inicial del ciclo de vida de la Activity.
+    protected void onCreate(Bundle savedInstanceState) { // Se ejecuta al abrir esta pantalla.
         super.onCreate(savedInstanceState); // Ejecuta la inicialización base de AppCompatActivity.
-        setContentView(R.layout.activity_resumen_pedido); // Infla y asigna el layout XML de esta pantalla.
+        setContentView(R.layout.activity_resumen_pedido); // Carga el diseño XML de la pantalla de resumen.
+
+        int idUsuario = getIntent().getIntExtra("USUARIO_ID", -1); // Lee el ID del comercial enviado desde PedidosActivity.
+        int idDelegacion = getIntent().getIntExtra("DELEGACION_ID", -1); // Lee el ID de delegación enviado desde PedidosActivity.
 
         // Enlazar componentes del XML
-        tvNumeroPedido = findViewById(R.id.tvNumeroPedido); // Conecta la variable con su TextView en el XML.
+        tvNumeroPedido = findViewById(R.id.tvNumeroPedido); // Conecta la variable con el TextView del número de pedido.
         tvPartner = findViewById(R.id.tvPartner); // Conecta la variable con el TextView del partner.
         tvComercial = findViewById(R.id.tvComercial); // Conecta la variable con el TextView del comercial.
         tvFecha = findViewById(R.id.tvFecha); // Conecta la variable con el TextView de la fecha.
-        rvLineasResumen = findViewById(R.id.rvLineasResumen); // Conecta la variable con el RecyclerView.
+        rvLineasResumen = findViewById(R.id.rvLineasResumen); // Conecta la variable con el RecyclerView de líneas.
         tvTotalPedido = findViewById(R.id.tvTotalPedido); // Conecta la variable con el TextView del total.
-        tvEstadoConfirmacion = findViewById(R.id.tvEstadoConfirmacion); // Conecta la variable con el mensaje de estado.
+        tvEstadoConfirmacion = findViewById(R.id.tvEstadoConfirmacion); // Conecta la variable con el aviso de estado.
         tvFicheroPedidos = findViewById(R.id.tvFicheroPedidos); // Conecta la variable con el texto del fichero.
         btnVolver = findViewById(R.id.btnVolver); // Conecta la variable con el botón volver.
         btnModificar = findViewById(R.id.btnModificar); // Conecta la variable con el botón modificar.
-        btnConfirmarPedido = findViewById(R.id.btnConfirmarPedido); // Conecta la variable con el botón confirmar.
+        btnConfirmarPedido = findViewById(R.id.btnConfirmarPedido); // Conecta la variable con el botón confirmar pedido.
         btnEnviarEmail = findViewById(R.id.btnEnviarEmail); // Conecta la variable con el botón enviar por email.
 
-        // Cargar datos de prueba por ahora
-        ResumenPedidoData pedidoActual = cargarPedidoPrueba(); // Obtiene un pedido de ejemplo para probar la vista.
-        pintarResumen(pedidoActual); // Rellena todos los campos y la lista con los datos del pedido.
-
         // Botones de volver y modificar -> regresan a la pantalla anterior
-        btnVolver.setOnClickListener(v -> finish()); // Cierra esta Activity al pulsar volver.
-        btnModificar.setOnClickListener(v -> finish()); // Cierra esta Activity al pulsar modificar.
+        btnVolver.setOnClickListener(v -> finish()); // Cierra esta pantalla al pulsar volver.
+        btnModificar.setOnClickListener(v -> finish()); // Cierra esta pantalla al pulsar modificar.
 
-        // Botón Confirmar pedido
-        btnConfirmarPedido.setOnClickListener(v -> { // Define qué ocurre al pulsar Confirmar pedido.
-            tvEstadoConfirmacion.setText( // Escribe el mensaje de confirmación con número y total.
-                    "Pedido " + pedidoActual.numeroPedido + " confirmado (" + formatearEuros(pedidoActual.getTotal()) + ")." // Texto del aviso.
-            ); // Cierra setText.
-            tvEstadoConfirmacion.setVisibility(View.VISIBLE); // Hace visible el TextView de confirmación.
-            btnConfirmarPedido.setEnabled(false); // Deshabilita el botón para evitar confirmarlo dos veces seguidas.
-        }); // Cierra el listener de btnConfirmarPedido.
-
-        // Botón Enviar por email
-        btnEnviarEmail.setOnClickListener(v -> { // Define qué ocurre al pulsar Enviar por email.
-            tvEstadoConfirmacion.setText( // Muestra un aviso indicando la delegación de destino.
-                    "Preparado envío a delegación (" + pedidoActual.delegacion + ")." // Texto del aviso de envío.
-            ); // Cierra setText.
-            tvEstadoConfirmacion.setVisibility(View.VISIBLE); // Hace visible el TextView de estado.
-        }); // Cierra el listener de btnEnviarEmail.
+        // Cargar artículos y cantidades reales desde PedidoEnCurso + Room
+        cargarPedidoDesdeEnCurso(idUsuario, idDelegacion); // Inicia la carga de datos reales en segundo plano.
     } // Fin de onCreate.
 
-    private ResumenPedidoData cargarPedidoPrueba() { // Crea datos ficticios temporales para probar la pantalla.
-        List<LineaResumen> lista = new ArrayList<>(); // Crea la lista de artículos de prueba.
-        lista.add(new LineaResumen("BAL-001", "Balón de fútbol Pro", 2, 19.95)); // Añade artículo con cantidad 2.
-        lista.add(new LineaResumen("ACC-002", "Botella térmica 750ml", 1, 12.90)); // Añade artículo con cantidad 1.
-        lista.add(new LineaResumen("CAM-001", "Camiseta técnica running", 0, 17.90)); // No saldrá porque es 0 // Artículo con cantidad 0 que se filtrará.
+    // Construye el resumen con los productos que tengan cantidad > 0
+    private void cargarPedidoDesdeEnCurso(int idUsuario, int idDelegacion) { // Lee el pedido en curso y los productos de Room.
+        PedidoEnCurso pedidoEnCurso = PedidoEnCurso.get(); // Obtiene la instancia compartida del pedido en curso.
+        AppDatabase db = AppDatabase.getInstance(getApplicationContext()); // Obtiene la instancia de la base de datos Room.
 
-        return new ResumenPedidoData( // Devuelve el objeto completo con cabecera y líneas de ejemplo.
-                "PED-2026-001", // Número de pedido de prueba.
-                "13/12/2026", // Fecha de prueba.
-                "comercial01", // Comercial de prueba.
-                "Donostia", // Delegación de prueba.
-                "Partner 1", // Partner de prueba.
-                lista // Lista de líneas creada arriba.
-        ); // Cierra el return.
-    } // Fin de cargarPedidoPrueba.
+        new Thread(() -> { // Ejecuta la consulta a Room en un hilo secundario para no bloquear la pantalla.
+            List<Producto> catalogo = db.productoDao().obtenerPorDelegacion(idDelegacion); // Consulta los productos de la delegación.
+            List<LineaResumen> lineasSeleccionadas = new ArrayList<>(); // Prepara la lista de artículos con cantidad positiva.
 
-    private void pintarResumen(ResumenPedidoData pedido) { // Vuelca los datos de un pedido en la interfaz.
+            if (catalogo != null) { // Comprueba que la consulta haya devuelto una lista válida.
+                for (Producto p : catalogo) { // Recorre cada producto del catálogo una sola vez.
+                    int cantidad = pedidoEnCurso.getCantidad(p.getIdProducto()); // Obtiene la cantidad elegida para este producto.
+                    if (cantidad > 0) { // Solo incluye productos con al menos 1 unidad seleccionada.
+                        double precioUnitario = p.getPrecioVenta(); // Obtiene el precio unitario de venta en euros.
+                        lineasSeleccionadas.add(new LineaResumen( // Crea una línea de resumen con los datos del producto.
+                                p.getCodigo(), // Código del producto.
+                                p.getNombre(), // Nombre del producto.
+                                cantidad, // Cantidad seleccionada en el pedido.
+                                precioUnitario // Precio unitario en euros.
+                        )); // Añade la línea a la lista.
+                    } // Cierra la condición de cantidad mayor que cero.
+                } // Cierra el bucle sobre el catálogo.
+            } // Cierra la comprobación de catalogo no nulo.
+
+            String fechaHoy = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date()); // Formatea la fecha actual.
+            String textoComercial = idUsuario > 0 ? "comercial_" + idUsuario : "comercial01"; // Compone el identificador del comercial.
+            String textoDelegacion = idDelegacion > 0 ? String.valueOf(idDelegacion) : "General"; // Compone el texto de la delegación.
+
+            ResumenPedidoData pedidoReal = new ResumenPedidoData( // Construye el objeto completo del resumen.
+                    "PED-BORRADOR", // Identificador provisional mientras el pedido está en borrador.
+                    fechaHoy, // Fecha de hoy.
+                    textoComercial, // Comercial activo.
+                    textoDelegacion, // Delegación activa.
+                    "Partner pendiente", // Texto provisional hasta seleccionar partner.
+                    lineasSeleccionadas // Lista de líneas seleccionadas.
+            ); // Cierra la creación de pedidoReal.
+
+            runOnUiThread(() -> { // Vuelve al hilo principal de interfaz para actualizar las vistas.
+                pintarResumen(pedidoReal); // Pinta los datos y líneas en pantalla.
+                configurarBotonesAccion(pedidoReal); // Asocia las acciones de confirmar y enviar email con este pedido.
+            }); // Cierra runOnUiThread.
+        }).start(); // Arranca el hilo en segundo plano.
+    } // Fin de cargarPedidoDesdeEnCurso.
+
+    // Conecta los botones Confirmar y Enviar email con el pedido actual
+    private void configurarBotonesAccion(ResumenPedidoData pedidoActual) { // Configura los listeners de los botones inferiores.
+        btnConfirmarPedido.setOnClickListener(v -> { // Acción al pulsar Confirmar pedido.
+            tvEstadoConfirmacion.setText( // Escribe el mensaje de confirmación con el número y total del pedido.
+                    "Pedido " + pedidoActual.numeroPedido + " confirmado (" + formatearEuros(pedidoActual.getTotal()) + ")." // Texto del mensaje.
+            ); // Cierra setText.
+            tvEstadoConfirmacion.setVisibility(View.VISIBLE); // Muestra el texto de confirmación en pantalla.
+            btnConfirmarPedido.setEnabled(false); // Desactiva el botón para evitar confirmaciones repetidas.
+        }); // Cierra el listener de btnConfirmarPedido.
+
+        btnEnviarEmail.setOnClickListener(v -> { // Acción al pulsar Enviar por email.
+            tvEstadoConfirmacion.setText( // Muestra un aviso de preparación de envío a la delegación.
+                    "Preparado envío a delegación (" + pedidoActual.delegacion + ")." // Texto del aviso.
+            ); // Cierra setText.
+            tvEstadoConfirmacion.setVisibility(View.VISIBLE); // Muestra el texto de estado en pantalla.
+        }); // Cierra el listener de btnEnviarEmail.
+    } // Fin de configurarBotonesAccion.
+
+    private void pintarResumen(ResumenPedidoData pedido) { // Rellena todos los campos visuales con el pedido recibido.
         tvNumeroPedido.setText("Pedido nº " + pedido.numeroPedido); // Muestra el número de pedido.
-        tvPartner.setText("Partner: " + pedido.partner); // Muestra el nombre del partner.
+        tvPartner.setText("Partner: " + pedido.partner); // Muestra el partner.
         tvComercial.setText("Comercial: " + pedido.comercial + " · Delegación " + pedido.delegacion); // Muestra comercial y delegación.
-        tvFecha.setText("Fecha del pedido: " + pedido.fecha); // Muestra la fecha del pedido.
-        tvFicheroPedidos.setText("📄 pedidos_2026-12-13.json"); // Muestra el nombre del archivo JSON de referencia.
+        tvFecha.setText("Fecha del pedido: " + pedido.fecha); // Muestra la fecha.
+        tvFicheroPedidos.setText("📄 pedidos_2026-12-13.json"); // Muestra el nombre del fichero JSON asociado.
 
         // Filtrar solo los artículos con cantidad > 0
-        List<LineaResumen> lineasActivas = new ArrayList<>(); // Lista solo con los artículos que tienen unidades pedidas.
-        for (LineaResumen linea : pedido.lineas) { // Revisa todas las líneas del pedido.
-            if (linea.cantidad > 0) { // Comprueba si la cantidad es mayor que cero.
-                lineasActivas.add(linea); // Añade la línea activa a la lista final.
+        List<LineaResumen> lineasActivas = new ArrayList<>(); // Crea una lista limpia con líneas válidas.
+        for (LineaResumen linea : pedido.lineas) { // Recorre las líneas del pedido.
+            if (linea.cantidad > 0) { // Comprueba que la cantidad sea mayor que cero.
+                lineasActivas.add(linea); // Añade la línea activa.
             } // Cierra el if.
         } // Cierra el bucle for.
 
-        rvLineasResumen.setLayoutManager(new LinearLayoutManager(this)); // Configura el RecyclerView en orientación vertical.
+        rvLineasResumen.setLayoutManager(new LinearLayoutManager(this)); // Configura el RecyclerView en lista vertical.
         rvLineasResumen.setAdapter(new LineasResumenAdapter(lineasActivas)); // Asigna el adaptador con las líneas activas.
 
         tvTotalPedido.setText(formatearEuros(pedido.getTotal())); // Muestra el importe total formateado en euros.
     } // Fin de pintarResumen.
 
-    private String formatearEuros(double importe) { // Convierte un número decimal al formato de euros europeo.
-        return String.format(Locale.GERMANY, "%.2f €", importe); // Usa dos decimales, coma decimal y símbolo €.
+    private String formatearEuros(double importe) { // Formatea un importe decimal en euros con dos decimales.
+        return String.format(Locale.GERMANY, "%.2f €", importe); // Aplica formato europeo (coma decimal y símbolo €).
     } // Fin de formatearEuros.
 
     // Adaptador para pintar cada fila de artículo
-    private static class LineasResumenAdapter extends RecyclerView.Adapter<LineasResumenAdapter.LineaViewHolder> { // Adaptador interno del RecyclerView.
+    private static class LineasResumenAdapter extends RecyclerView.Adapter<LineasResumenAdapter.LineaViewHolder> { // Adaptador de la lista.
 
-        private final List<LineaResumen> items; // Lista de filas que gestiona el adaptador.
+        private final List<LineaResumen> items; // Lista de líneas mostradas en el RecyclerView.
 
         public LineasResumenAdapter(List<LineaResumen> items) { // Constructor del adaptador.
-            this.items = items; // Guarda la lista de líneas a mostrar.
+            this.items = items; // Guarda la lista de líneas.
         } // Fin del constructor.
 
-        static class LineaViewHolder extends RecyclerView.ViewHolder { // Guarda las vistas de una fila para reutilizarlas.
-            TextView tvArticuloCantidad; // Texto del nombre del artículo y su cantidad.
-            TextView tvCodigoPrecio; // Texto del código y precio unitario.
-            TextView tvImporteLinea; // Texto del importe total de la fila.
+        static class LineaViewHolder extends RecyclerView.ViewHolder { // Guarda las referencias de las vistas de cada fila.
+            TextView tvArticuloCantidad; // Muestra nombre y cantidad del artículo.
+            TextView tvCodigoPrecio; // Muestra código y precio unitario.
+            TextView tvImporteLinea; // Muestra el importe total de esa fila.
 
-            public LineaViewHolder(@NonNull View itemView) { // Recibe la vista inflada de item_linea_resumen.xml.
-                super(itemView); // Pasa la vista raíz a RecyclerView.ViewHolder.
-                tvArticuloCantidad = itemView.findViewById(R.id.tvArticuloCantidad); // Localiza el texto de artículo y cantidad.
-                tvCodigoPrecio = itemView.findViewById(R.id.tvCodigoPrecio); // Localiza el texto de código y precio.
-                tvImporteLinea = itemView.findViewById(R.id.tvImporteLinea); // Localiza el texto del importe de fila.
-            } // Fin del constructor del ViewHolder.
+            public LineaViewHolder(@NonNull View itemView) { // Constructor del ViewHolder.
+                super(itemView); // Pasa la vista de la fila a RecyclerView.ViewHolder.
+                tvArticuloCantidad = itemView.findViewById(R.id.tvArticuloCantidad); // Enlaza el texto de artículo y cantidad.
+                tvCodigoPrecio = itemView.findViewById(R.id.tvCodigoPrecio); // Enlaza el texto de código y precio.
+                tvImporteLinea = itemView.findViewById(R.id.tvImporteLinea); // Enlaza el texto del importe de fila.
+            } // Fin del constructor de LineaViewHolder.
         } // Fin de LineaViewHolder.
 
-        @NonNull // Garantiza que no se devuelve una vista nula.
-        @Override // Crea la vista de una fila cuando el RecyclerView necesita una nueva.
-        public LineaViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) { // Infla el XML de fila.
-            View view = LayoutInflater.from(parent.getContext()) // Obtiene el inflador desde el contexto del padre.
-                    .inflate(R.layout.item_linea_resumen, parent, false); // Infla item_linea_resumen sin acoplarlo aún al padre.
-            return new LineaViewHolder(view); // Devuelve el ViewHolder listo para rellenarse.
+        @NonNull // Indica que siempre devuelve un ViewHolder válido.
+        @Override // Crea la vista de una fila nueva cuando hace falta.
+        public LineaViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) { // Infla el XML de cada fila.
+            View view = LayoutInflater.from(parent.getContext()) // Obtiene el LayoutInflater desde el contexto del padre.
+                    .inflate(R.layout.item_linea_resumen, parent, false); // Infla item_linea_resumen.xml.
+            return new LineaViewHolder(view); // Devuelve el ViewHolder creado.
         } // Fin de onCreateViewHolder.
 
-        @Override // Rellena los datos de una fila según su posición en la lista.
-        public void onBindViewHolder(@NonNull LineaViewHolder holder, int position) { // Asocia datos a las vistas.
-            LineaResumen linea = items.get(position); // Obtiene el objeto de la posición actual.
-            holder.tvArticuloCantidad.setText(linea.nombre + " × " + linea.cantidad); // Escribe "Nombre × Cantidad".
-            holder.tvCodigoPrecio.setText( // Escribe "Cód. XXX · X,XX €/ud".
-                    "Cód. " + linea.codigo + " · " + String.format(Locale.GERMANY, "%.2f", linea.precioUnitario) + " €/ud" // Formatea el precio unitario.
+        @Override // Rellena los datos de una fila según su posición.
+        public void onBindViewHolder(@NonNull LineaViewHolder holder, int position) { // Asigna valores a las vistas de la fila.
+            LineaResumen linea = items.get(position); // Obtiene la línea correspondiente a la posición.
+            holder.tvArticuloCantidad.setText(linea.nombre + " × " + linea.cantidad); // Pinta "Nombre × Cantidad".
+            holder.tvCodigoPrecio.setText( // Pinta código y precio unitario formateado.
+                    "Cód. " + linea.codigo + " · " + String.format(Locale.GERMANY, "%.2f", linea.precioUnitario) + " €/ud" // Texto con código y precio.
             ); // Cierra setText de código y precio.
-            holder.tvImporteLinea.setText( // Escribe el importe total de la línea formateado en euros.
-                    String.format(Locale.GERMANY, "%.2f €", linea.getImporte()) // Calcula y formatea el importe de fila.
+            holder.tvImporteLinea.setText( // Pinta el importe total de la línea.
+                    String.format(Locale.GERMANY, "%.2f €", linea.getImporte()) // Calcula y formatea el importe de la fila.
             ); // Cierra setText del importe.
         } // Fin de onBindViewHolder.
 
-        @Override // Indica al RecyclerView cuántas filas tiene que mostrar.
-        public int getItemCount() { // Devuelve el tamaño de la lista.
-            return items.size(); // Cantidad de líneas activas en el resumen.
+        @Override // Devuelve el número total de filas a mostrar.
+        public int getItemCount() { // Indica cuántos elementos hay en el adaptador.
+            return items.size(); // Devuelve el tamaño de la lista de líneas.
         } // Fin de getItemCount.
     } // Fin de LineasResumenAdapter.
 } // Fin de ResumenPedidoActivity.

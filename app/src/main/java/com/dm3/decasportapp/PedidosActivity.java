@@ -68,6 +68,8 @@ public class PedidosActivity extends AppCompatActivity implements PedidoProducto
         if (btnVerResumen != null) {
             btnVerResumen.setOnClickListener(v -> {
                 Intent intentResumen = new Intent(PedidosActivity.this, ResumenPedidoActivity.class);
+                intentResumen.putExtra("USUARIO_ID", idUsuarioSesion);
+                intentResumen.putExtra("DELEGACION_ID", idDelegacionSesion);
                 startActivity(intentResumen);
             });
         }
