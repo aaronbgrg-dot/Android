@@ -62,6 +62,16 @@ public class PedidosActivity extends AppCompatActivity implements PedidoProducto
         lista.setLayoutManager(new LinearLayoutManager(this));             // Filas una debajo de otra
         lista.setAdapter(adapter);                                         // Conecta la lista con el adaptador
 
+        // Botón para ver el resumen o detalle del pedido
+
+        Button btnVerResumen = findViewById(R.id.btnVerResumen);
+        if (btnVerResumen != null) {
+            btnVerResumen.setOnClickListener(v -> {
+                Intent intentResumen = new Intent(PedidosActivity.this, ResumenPedidoActivity.class);
+                startActivity(intentResumen);
+            });
+        }
+
         // Botón "Vaciar pedido": pone todas las cantidades a 0 y redibuja
         btnVaciar.setOnClickListener(v -> {
             PedidoEnCurso.get().vaciar();         // Borra las líneas del pedido

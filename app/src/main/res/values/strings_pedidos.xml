@@ -5,5 +5,6 @@
     <string name="pedido_mas">+</string>
     <string name="pedido_lineas">%1$d artículos · %2$d unidades</string>
     <string name="pedido_vaciar">Vaciar pedido</string>
+    <string name="resumen">Ver resumen</string>
     <string name="pedido_sin_catalogo">No hay artículos guardados. Abre el Catálogo y pulsa Actualizar catálogo.</string>
 </resources>

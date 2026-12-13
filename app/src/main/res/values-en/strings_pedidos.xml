@@ -5,5 +5,6 @@
     <string name="pedido_mas">+</string>
     <string name="pedido_lineas">%1$d items · %2$d units</string>
     <string name="pedido_vaciar">Clear order</string>
+    <string name="resumen">View Summary</string>
     <string name="pedido_sin_catalogo">No saved items. Open the Catalog and tap Update catalog.</string>
 </resources>
