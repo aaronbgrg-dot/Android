@@ -23,6 +23,10 @@ public final class PedidoEnCurso {
     // Cantidad elegida de cada artículo. Solo se guardan los que tienen al menos 1 unidad.
     private final Map<Integer, Integer> cantidades = new LinkedHashMap<>();
 
+    // ----- Partner elegido para el pedido -----
+    private int idPartner = -1;          // -1 = ningún partner elegido todavía
+    private String nombrePartner = "";   // Nombre del partner elegido
+
     private PedidoEnCurso() { // Constructor privado: nadie fuera puede hacer "new PedidoEnCurso()"
     }
 
@@ -76,8 +80,32 @@ public final class PedidoEnCurso {
         return total;
     }
 
-    /** Vacía el pedido (al cancelar o al confirmarlo). */
+    /** Vacía el pedido entero (líneas y partner). */
     public void vaciar() {
         cantidades.clear(); // Borra todas las líneas
+        idPartner = -1;     // Olvida el partner
+        nombrePartner = "";
+    }
+
+    /** Solo borra las líneas (botón "Vaciar pedido"): conserva el partner elegido. */
+    public void vaciarLineas() {
+        cantidades.clear();
+    }
+
+    /** Id del partner elegido (-1 si no hay ninguno). */
+    public int getIdPartner() {
+        return idPartner;
+    }
+
+    /** Nombre del partner elegido. */
+    public String getNombrePartner() {
+        return nombrePartner;
+    }
+
+    /** Guarda el partner elegido. */
+    public void setPartner(int id, String nombre) {
+        this.idPartner = id; // Asigna el ID recibido al partner del pedido actual
+
+        this.nombrePartner = nombre == null ? "" : nombre; // Asigna el nombre recibido; si viene vacío o nulo, guarda un texto en blanco para evitar errores
     }
 }

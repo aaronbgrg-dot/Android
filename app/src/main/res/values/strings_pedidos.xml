@@ -7,4 +7,6 @@
     <string name="pedido_vaciar">Vaciar pedido</string>
     <string name="resumen">Ver resumen</string>
     <string name="pedido_sin_catalogo">No hay artículos guardados. Abre el Catálogo y pulsa Actualizar catálogo.</string>
+    <string name="pedido_elegir_partner">Partner del pedido</string>
+    <string name="pedido_sin_partner">Selecciona un partner</string>
 </resources>

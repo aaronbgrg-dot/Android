@@ -28,7 +28,27 @@
             app:title="@string/titulo_pedidos"
             app:titleTextColor="@android:color/white" />
     </com.google.android.material.appbar.AppBarLayout>
+    <!-- Selector del partner al que va dirigido el pedido -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/white"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="8dp">
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/pedido_elegir_partner"
+            android:textColor="#627D98"
+            android:textSize="12sp" />
+
+        <Spinner
+            android:id="@+id/spPartner"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+    </LinearLayout>
     <!-- Zona central: la lista ocupa todo el espacio libre (weight 1) y el aviso de vacío va encima -->
     <FrameLayout
         android:layout_width="match_parent"

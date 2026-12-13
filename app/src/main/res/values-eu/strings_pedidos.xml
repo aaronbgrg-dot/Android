@@ -7,4 +7,6 @@
     <string name="pedido_vaciar">Eskaera hustu</string>
     <string name="resumen">Laburpena ikusi</string>
     <string name="pedido_sin_catalogo">Ez dago artikulurik gordeta. Ireki Katalogoa eta sakatu Eguneratu katalogoa.</string>
+    <string name="pedido_elegir_partner">Eskaeraren bazkidea</string>
+    <string name="pedido_sin_partner">Aukeratu bazkide bat</string>
 </resources>

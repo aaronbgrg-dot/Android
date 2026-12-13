@@ -16,6 +16,12 @@ import com.google.android.material.appbar.MaterialToolbar; // Barra superior con
 
 import java.util.List; // Listas
 
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
+import com.dm3.decasportapp.db.Cliente;
+import java.util.ArrayList;
+
 /**
  * Realizar pedidos - PASO "Selección de artículos y cálculo del pedido".
  *
@@ -38,6 +44,9 @@ public class PedidosActivity extends AppCompatActivity implements PedidoProducto
     private TextView tvTotal;              // Importe total del pedido
     private Button btnVaciar;              // Botón para quitar todas las cantidades
 
+    private Spinner spPartner;                                // Desplegable de partners del comercial
+    private final List<Cliente> partners = new ArrayList<>(); // Partners cargados
+
     @Override
     protected void onCreate(Bundle savedInstanceState) { // Se ejecuta al crearse la pantalla
         super.onCreate(savedInstanceState);               // Obligatorio: llama al onCreate de la clase padre
@@ -56,6 +65,8 @@ public class PedidosActivity extends AppCompatActivity implements PedidoProducto
         tvLineas = findViewById(R.id.tvResumenLineas);  // Enlaza el texto de artículos y unidades
         tvTotal = findViewById(R.id.tvTotalPedido);     // Enlaza el importe total
         btnVaciar = findViewById(R.id.btnVaciarPedido); // Enlaza el botón vaciar
+
+        spPartner = findViewById(R.id.spPartner); // Enlaza el desplegable de partners
 
         adapter = new PedidoProductoAdapter(this);                         // Adaptador; "this" recibirá los avisos de cambio
         RecyclerView lista = findViewById(R.id.rvPedidoProductos);         // Lista desplazable del layout
@@ -76,13 +87,84 @@ public class PedidosActivity extends AppCompatActivity implements PedidoProducto
 
         // Botón "Vaciar pedido": pone todas las cantidades a 0 y redibuja
         btnVaciar.setOnClickListener(v -> {
-            PedidoEnCurso.get().vaciar();         // Borra las líneas del pedido
+            PedidoEnCurso.get().vaciarLineas();   // Borra las líneas (el partner elegido se conserva)
             adapter.notifyDataSetChanged();       // Redibuja las filas con cantidad 0
             actualizarTotales();                  // Recalcula el total (será 0,00 €)
         });
 
+        cargarPartners(); // Rellena el desplegable de partners
         cargarCatalogo(); // Lee los artículos de SQLite y los muestra
     }
+
+    /** Carga la lista de partners del comercial y los muestra en el menú desplegable de la pantalla */
+    private void cargarPartners() {
+        // Abre la conexión con la base de datos de la aplicación
+        final AppDatabase db = AppDatabase.getInstance(this);
+
+        // Inicia un proceso en segundo plano para consultar los datos sin que la pantalla se quede congelada
+        new Thread(() -> {
+            // Busca en la base de datos todos los clientes/partners asignados al comercial actual
+            final List<Cliente> lista = db.clienteDao().obtenerPorUsuario(idUsuarioSesion);
+
+            // Vuelve al hilo principal para poder actualizar los elementos visuales de la pantalla
+            runOnUiThread(() -> {
+                // Limpia la lista antigua de partners para no repetir datos
+                partners.clear();
+                // Guarda los nuevos partners obtenidos de la base de datos
+                partners.addAll(lista);
+
+                // Crea una lista de textos para guardar solo los nombres que verá el comercial en el desplegable
+                List<String> nombres = new ArrayList<>();
+                // Añade en la primera posición (0) el texto por defecto (ej: "Selecciona un partner")
+                nombres.add(getString(R.string.pedido_sin_partner));
+
+                // Guarda la posición del partner que ya estuviera elegido en el pedido (empieza en 0 por defecto)
+                int posicionGuardada = 0;
+
+                // Recorre uno a uno todos los partners de la lista
+                for (int i = 0; i < partners.size(); i++) {
+                    // Añade el nombre de este partner a la lista del desplegable
+                    nombres.add(partners.get(i).getNombre());
+
+                    // Comprueba si este partner es el mismo que ya estaba guardado en el pedido actual
+                    if (partners.get(i).getIdCliente() == PedidoEnCurso.get().getIdPartner()) {
+                        // Guarda su posición sumando 1 (porque el puesto 0 lo ocupa el texto por defecto)
+                        posicionGuardada = i + 1;
+                    }
+                }
+
+                // Prepara el diseño visual del desplegable con la lista de nombres
+                ArrayAdapter<String> ad = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, nombres);
+                // Carga los nombres dentro del menú desplegable de la pantalla
+                spPartner.setAdapter(ad);
+                // Deja marcado automáticamente el partner que ya estaba seleccionado antes
+                spPartner.setSelection(posicionGuardada, false);
+
+                // Detecta cuando el comercial toca el desplegable y elige una opción
+                spPartner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                    // Se ejecuta cada vez que el comercial selecciona un elemento de la lista
+                    @Override
+                    public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                        // Si elige la primera opción (0 = "Selecciona un partner")...
+                        if (pos == 0) {
+                            // ...quita cualquier partner asignado al pedido actual
+                            PedidoEnCurso.get().setPartner(-1, "");
+                        } else {
+                            // Si elige un partner, lo busca en la lista (restando 1 por la opción por defecto)
+                            Cliente c = partners.get(pos - 1);
+                            // Guarda el ID y el nombre de ese partner en el pedido actual
+                            PedidoEnCurso.get().setPartner(c.getIdCliente(), c.getNombre());
+                        }
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) { }
+                });
+            });
+        // Pone en marcha el proceso en segundo plano
+        }).start();
+    }
+
 
     /** Lee el catálogo de la delegación en un Thread y lo muestra en la lista. */
     private void cargarCatalogo() {
