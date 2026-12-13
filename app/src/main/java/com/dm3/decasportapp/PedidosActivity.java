@@ -112,6 +112,19 @@ public class PedidosActivity extends AppCompatActivity implements PedidoProducto
         cargarCatalogo(); // Lee los artículos de SQLite y los muestra
     }
 
+    /** Al volver a la pantalla: si el pedido anterior ya se confirmó, empezamos uno nuevo limpio. */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        PedidoEnCurso pedido = PedidoEnCurso.get();
+        if (pedido.isConfirmado()) {          // Venimos de confirmar un pedido: toca uno nuevo
+            pedido.vaciar();                  // Líneas, partner, fecha y estado a cero
+            adapter.notifyDataSetChanged();   // Redibuja las filas con cantidad 0
+            actualizarTotales();
+            if (spPartner.getAdapter() != null) spPartner.setSelection(0, false); // Vuelve a "Selecciona un partner"
+        }
+    }
+
     /** Carga la lista de partners del comercial y los muestra en el menú desplegable de la pantalla */
     private void cargarPartners() {
         // Abre la conexión con la base de datos de la aplicación

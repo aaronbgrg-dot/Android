@@ -33,6 +33,9 @@ public final class PedidoEnCurso {
 
     private String fecha = "";           // Fecha del pedido: se fija UNA vez, al empezar
 
+    private boolean confirmado = false;  // true cuando se pulsa "Confirmar pedido"
+    private String numeroPedido = "";    // Se asigna al confirmar
+
     private PedidoEnCurso() { // Constructor privado: nadie fuera puede hacer "new PedidoEnCurso()"
     }
 
@@ -92,6 +95,8 @@ public final class PedidoEnCurso {
         idPartner = -1;
         nombrePartner = "";
         fecha = ""; // La próxima vez se fijará la fecha del nuevo pedido
+        confirmado = false; // Vuelve a estado borrador
+        numeroPedido = "";
     }
 
     /** Fecha del sistema al empezar el pedido. No cambia al girar la pantalla. */
@@ -100,6 +105,23 @@ public final class PedidoEnCurso {
             fecha = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
         }
         return fecha;
+    }
+
+    /** true si el comercial ya ha confirmado el pedido. */
+    public boolean isConfirmado() {
+        return confirmado;
+    }
+
+    /** Número del pedido (vacío hasta que se confirma). */
+    public String getNumeroPedido() {
+        return numeroPedido;
+    }
+
+    /** Marca el pedido como confirmado y le asigna número. Si ya estaba confirmado no hace nada. */
+    public void confirmar() {
+        if (confirmado) return;
+        numeroPedido = "PED-" + new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
+        confirmado = true;
     }
 
     /** Solo borra las líneas (botón "Vaciar pedido"): conserva el partner elegido. */

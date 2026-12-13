@@ -26,6 +26,8 @@ import org.json.JSONObject; // Objeto JSON estándar de Android.
 import com.dm3.decasportapp.db.Delegacion; // Entidad que representa una delegación en la base de datos Room.
 import com.dm3.decasportapp.db.Usuario; // Entidad que representa un usuario/comercial en la base de datos Room.
 
+import android.widget.Toast; // Muestra mensajes emergentes breves (avisos flotantes) en pantalla.
+
 
 public class ResumenPedidoActivity extends AppCompatActivity { // Define la pantalla de resumen del pedido.
 
@@ -89,7 +91,6 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
     private Button btnModificar; // Botón para volver atrás y modificar el pedido.
     private Button btnConfirmarPedido; // Botón para confirmar el pedido.
     private Button btnEnviarEmail; // Botón para preparar el envío por correo a delegación.
-    private boolean pedidoConfirmado = false; // Controla si el pedido ya ha sido confirmado antes de enviarlo.
 
     @Override // Sobrescribe el método inicial del ciclo de vida de la Activity.
     protected void onCreate(Bundle savedInstanceState) { // Se ejecuta al abrir esta pantalla.
@@ -114,7 +115,10 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
         btnEnviarEmail = findViewById(R.id.btnEnviarEmail); // Conecta la variable con el botón enviar por email.
 
         // Botones de volver y modificar -> regresan a la pantalla anterior
-        btnVolver.setOnClickListener(v -> finish()); // Cierra esta pantalla al pulsar volver.
+        btnVolver.setOnClickListener(v -> { // Volver: si el pedido ya está confirmado se da por terminado
+            terminarSiConfirmado();
+            finish();
+        });
         btnModificar.setOnClickListener(v -> finish()); // Cierra esta pantalla al pulsar modificar.
 
         // Cargar artículos y cantidades reales desde PedidoEnCurso + Room
@@ -150,9 +154,10 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
             String textoComercial = (comercial != null && !comercial.nombreCompleto.isEmpty()) ? comercial.nombreCompleto : (idUsuario > 0 ? "comercial_" + idUsuario : "comercial01"); // Compone el identificador del comercial.
             String textoDelegacion = (delegacion != null && !delegacion.nombre.isEmpty()) ? delegacion.nombre : (idDelegacion > 0 ? String.valueOf(idDelegacion) : "General"); // Compone el texto de la delegación.
             String textoPartner = pedidoEnCurso.getIdPartner() == -1 ? getString(R.string.pedido_sin_partner) : pedidoEnCurso.getNombrePartner();
+            String numero = pedidoEnCurso.isConfirmado() ? pedidoEnCurso.getNumeroPedido() : "PED-BORRADOR";
 
             ResumenPedidoData pedidoReal = new ResumenPedidoData( // Construye el objeto completo del resumen.
-                    "PED-BORRADOR", // Identificador provisional mientras el pedido está en borrador.
+                    numero, // Identificador del pedido.
                     pedidoEnCurso.getFecha(), // Fecha de hoy.
                     textoComercial, // Comercial activo.
                     textoDelegacion, // Delegación activa.
@@ -167,61 +172,78 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
         }).start(); // Arranca el hilo en segundo plano.
     } // Fin de cargarPedidoDesdeEnCurso.
 
-    // Conecta los botones Confirmar y Enviar email respetando el orden: primero confirmar, luego enviar
-    private void configurarBotonesAccion(ResumenPedidoData pedidoActual) { // Configura los listeners de los botones inferiores.
-        btnEnviarEmail.setEnabled(false); // Desactiva "Enviar por email" hasta que el pedido esté confirmado.
+    // Conecta los botones Confirmar y Enviar email: primero confirmar, luego enviar
+    private void configurarBotonesAccion(ResumenPedidoData pedidoActual) {
+        PedidoEnCurso estado = PedidoEnCurso.get();
 
-        btnConfirmarPedido.setOnClickListener(v -> { // Acción al pulsar "Confirmar pedido".
-            pedidoConfirmado = true; // Marca el pedido como confirmado.
-            // Si en PedidoEnCurso tienes un método para vaciarlo (ej. vaciar() o reiniciar()), llámalo aquí:
-            // PedidoEnCurso.get().vaciar(); // Descomenta y ajusta al nombre real del método en PedidoEnCurso.
+        if (estado.isConfirmado()) { // Pantalla recreada (giro) con el pedido ya confirmado: restaura los botones
+            mostrarEstadoConfirmado(pedidoActual);
+        } else {
+            btnEnviarEmail.setEnabled(false); // "Enviar por email" desactivado hasta confirmar
+        }
 
-            tvEstadoConfirmacion.setText( // Escribe el mensaje de confirmación con el número y total del pedido.
-                    "Pedido " + pedidoActual.numeroPedido + " confirmado (" + formatearEuros(pedidoActual.getTotal()) + "). Ya puedes enviarlo por email." // Texto del mensaje.
-            ); // Cierra setText.
-            tvEstadoConfirmacion.setVisibility(View.VISIBLE); // Muestra el texto de confirmación en pantalla.
-            btnConfirmarPedido.setEnabled(false); // Desactiva el botón para evitar confirmaciones repetidas.
-            btnEnviarEmail.setEnabled(true); // Habilita "Enviar por email" una vez confirmado el pedido.
-        }); // Cierra el listener de btnConfirmarPedido.
+        btnConfirmarPedido.setOnClickListener(v -> {
+            if (estado.getIdPartner() == -1 || pedidoActual.lineas.isEmpty()) { // Validación mínima
+                Toast.makeText(this, estado.getIdPartner() == -1 ? R.string.pedido_aviso_partner : R.string.pedido_aviso_vacio, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            estado.confirmar(); // Marca confirmado y asigna el número de pedido
+            pedidoActual.numeroPedido = estado.getNumeroPedido();
+            tvNumeroPedido.setText("Pedido nº " + pedidoActual.numeroPedido);
+            mostrarEstadoConfirmado(pedidoActual);
+        });
 
-        btnEnviarEmail.setOnClickListener(v -> { // Se ejecuta al pulsar "Enviar por email".
-            if (!pedidoConfirmado) { // Impide generar el JSON si el pedido aún no se ha confirmado.
-                tvEstadoConfirmacion.setText("Primero debes confirmar el pedido antes de enviarlo por email."); // Avisa al usuario.
-                tvEstadoConfirmacion.setVisibility(View.VISIBLE); // Muestra el texto de estado.
-                return; // Sale sin crear ningún archivo.
-            } // Cierra la comprobación de pedidoConfirmado.
-
-            btnEnviarEmail.setEnabled(false); // Evita pulsaciones dobles mientras guarda el archivo.
-            tvEstadoConfirmacion.setText("Generando nuevo fichero JSON del pedido confirmado..."); // Aviso inicial en pantalla.
-            tvEstadoConfirmacion.setVisibility(View.VISIBLE); // Muestra el texto de estado.
-
-            new Thread(() -> { // Escribe en disco en un hilo secundario para no bloquear la UI.
-                try { // Intenta generar el JSON y guardarlo en la carpeta de pedidos.
-                    String marcaTiempo = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date()); // Crea una marca única con fecha, hora y milisegundos.
-                    String nombreFichero = "pedido_" + marcaTiempo + ".json"; // Forma un nombre único por cada pedido confirmado.
-                    String contenidoJson = construirJsonPedido(pedidoActual); // Genera el JSON con las líneas y el total del pedido.
-                    File ficheroCreado = AccesoDatosPedidos.guardarNuevoPedidoJson(getApplicationContext(), nombreFichero, contenidoJson); // Crea la carpeta si no existe y guarda el nuevo .json.
-
-                    runOnUiThread(() -> { // Vuelve al hilo principal para actualizar las vistas.
-                        tvFicheroPedidos.setText("📄 " + ficheroCreado.getName()); // Actualiza el nombre visible del fichero.
-                        tvEstadoConfirmacion.setText("Nuevo JSON guardado en: " + ficheroCreado.getAbsolutePath()); // Muestra la ruta completa del archivo creado.
-                    }); // Cierra runOnUiThread.
-                } catch (IOException | JSONException e) { // Captura errores de escritura o de formato JSON.
-                    runOnUiThread(() -> { // Vuelve al hilo principal para mostrar el error.
-                        tvEstadoConfirmacion.setText("Error al crear el JSON: " + e.getMessage()); // Informa del fallo al usuario.
-                        btnEnviarEmail.setEnabled(true); // Reactiva el botón para reintentar si hubo error.
-                    }); // Cierra runOnUiThread.
-                } // Cierra el bloque try-catch.
-            }).start(); // Arranca el hilo en segundo plano.
-        }); // Cierra el listener de btnEnviarEmail.
+        btnEnviarEmail.setOnClickListener(v -> {
+            if (!estado.isConfirmado()) {
+                tvEstadoConfirmacion.setText("Primero debes confirmar el pedido antes de enviarlo por email.");
+                tvEstadoConfirmacion.setVisibility(View.VISIBLE);
+                return;
+            }
+            btnEnviarEmail.setEnabled(false); // Evita pulsaciones dobles mientras se guarda el archivo
+            new Thread(() -> { // Escribe en disco fuera del hilo principal
+                try {
+                    String nombreFichero = "pedido_" + pedidoActual.numeroPedido + ".json"; // Mismo nombre = se sobrescribe
+                    String contenidoJson = construirJsonPedido(pedidoActual);
+                    File ficheroCreado = AccesoDatosPedidos.guardarNuevoPedidoJson(getApplicationContext(), nombreFichero, contenidoJson);
+                    runOnUiThread(() -> {
+                        tvFicheroPedidos.setText("📄 " + ficheroCreado.getName());
+                        tvEstadoConfirmacion.setText("JSON guardado: " + ficheroCreado.getAbsolutePath());
+                        btnEnviarEmail.setEnabled(true);
+                    });
+                } catch (IOException | JSONException e) {
+                    runOnUiThread(() -> {
+                        tvEstadoConfirmacion.setText("Error al crear el JSON: " + e.getMessage());
+                        tvEstadoConfirmacion.setVisibility(View.VISIBLE);
+                        btnEnviarEmail.setEnabled(true);
+                    });
+                }
+            }).start();
+        });
     } // Fin de configurarBotonesAccion.
+
+    /** Estado visual "pedido confirmado": se usa al confirmar y al recrear la pantalla tras girar. */
+    private void mostrarEstadoConfirmado(ResumenPedidoData pedido) {
+        tvEstadoConfirmacion.setText("Pedido " + pedido.numeroPedido + " confirmado (" + formatearEuros(pedido.getTotal()) + "). Ya puedes enviarlo por email.");
+        tvEstadoConfirmacion.setVisibility(View.VISIBLE);
+        tvFicheroPedidos.setText("📄 pedido_" + pedido.numeroPedido + ".json");
+        btnConfirmarPedido.setEnabled(false); // No se puede confirmar dos veces
+        btnModificar.setEnabled(false);       // Ya confirmado: no se modifica
+        btnEnviarEmail.setEnabled(true);
+    }
+
+    /** Si el pedido ya estaba confirmado, lo da por terminado y vacía el pedido en curso. */
+    private void terminarSiConfirmado() {
+        if (PedidoEnCurso.get().isConfirmado()) {
+            PedidoEnCurso.get().vaciar();
+        }
+    }
 
     private void pintarResumen(ResumenPedidoData pedido) { // Rellena todos los campos visuales con el pedido recibido.
         tvNumeroPedido.setText("Pedido nº " + pedido.numeroPedido); // Muestra el número de pedido.
         tvPartner.setText("Partner: " + pedido.partner); // Muestra el partner.
         tvComercial.setText("Comercial: " + pedido.comercial + " · Delegación: " + pedido.delegacion); // Muestra comercial y delegación.
         tvFecha.setText("Fecha del pedido: " + pedido.fecha); // Muestra la fecha.
-        tvFicheroPedidos.setText("📄 pedidos_2026-12-13.json"); // Muestra el nombre del fichero JSON asociado.
+        tvFicheroPedidos.setText("📄 pedido_" + pedido.numeroPedido + ".json"); // Muestra el nombre del fichero JSON asociado.
 
         // Filtrar solo los artículos con cantidad > 0
         List<LineaResumen> lineasActivas = new ArrayList<>(); // Crea una lista limpia con líneas válidas.
