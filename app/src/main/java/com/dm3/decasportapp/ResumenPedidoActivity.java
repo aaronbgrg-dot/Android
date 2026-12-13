@@ -23,6 +23,9 @@ import java.util.Locale; // Permite formatear números y monedas según una conf
 import org.json.JSONArray; // Array JSON estándar de Android.
 import org.json.JSONException; // Excepción si ocurre un error al crear el JSON.
 import org.json.JSONObject; // Objeto JSON estándar de Android.
+import com.dm3.decasportapp.db.Delegacion; // Entidad que representa una delegación en la base de datos Room.
+import com.dm3.decasportapp.db.Usuario; // Entidad que representa un usuario/comercial en la base de datos Room.
+
 
 public class ResumenPedidoActivity extends AppCompatActivity { // Define la pantalla de resumen del pedido.
 
@@ -131,27 +134,29 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
                 for (Producto p : catalogo) { // Recorre cada producto del catálogo una sola vez.
                     int cantidad = pedidoEnCurso.getCantidad(p.getIdProducto()); // Obtiene la cantidad elegida para este producto.
                     if (cantidad > 0) { // Solo incluye productos con al menos 1 unidad seleccionada.
-                        double precioUnitario = p.getPrecioVenta(); // Obtiene el precio unitario de venta en euros.
                         lineasSeleccionadas.add(new LineaResumen( // Crea una línea de resumen con los datos del producto.
                                 p.getCodigo(), // Código del producto.
                                 p.getNombre(), // Nombre del producto.
                                 cantidad, // Cantidad seleccionada en el pedido.
-                                precioUnitario // Precio unitario en euros.
+                                p.getPrecioVenta() // Precio unitario en euros.
                         )); // Añade la línea a la lista.
                     } // Cierra la condición de cantidad mayor que cero.
                 } // Cierra el bucle sobre el catálogo.
             } // Cierra la comprobación de catalogo no nulo.
 
-            String fechaHoy = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date()); // Formatea la fecha actual.
-            String textoComercial = idUsuario > 0 ? "comercial_" + idUsuario : "comercial01"; // Compone el identificador del comercial.
-            String textoDelegacion = idDelegacion > 0 ? String.valueOf(idDelegacion) : "General"; // Compone el texto de la delegación.
+            Usuario comercial = db.usuarioDao().obtenerPorId(idUsuario);           // Nombre real del comercial
+            Delegacion delegacion = db.delegacionDao().obtenerPorId(idDelegacion); // Nombre de la delegación
+
+            String textoComercial = (comercial != null && !comercial.nombreCompleto.isEmpty()) ? comercial.nombreCompleto : (idUsuario > 0 ? "comercial_" + idUsuario : "comercial01"); // Compone el identificador del comercial.
+            String textoDelegacion = (delegacion != null && !delegacion.nombre.isEmpty()) ? delegacion.nombre : (idDelegacion > 0 ? String.valueOf(idDelegacion) : "General"); // Compone el texto de la delegación.
+            String textoPartner = pedidoEnCurso.getIdPartner() == -1 ? getString(R.string.pedido_sin_partner) : pedidoEnCurso.getNombrePartner();
 
             ResumenPedidoData pedidoReal = new ResumenPedidoData( // Construye el objeto completo del resumen.
                     "PED-BORRADOR", // Identificador provisional mientras el pedido está en borrador.
-                    fechaHoy, // Fecha de hoy.
+                    pedidoEnCurso.getFecha(), // Fecha de hoy.
                     textoComercial, // Comercial activo.
                     textoDelegacion, // Delegación activa.
-                    "Partner pendiente", // Texto provisional hasta seleccionar partner.
+                    textoPartner, // Partner activo.
                     lineasSeleccionadas // Lista de líneas seleccionadas.
             ); // Cierra la creación de pedidoReal.
 
@@ -214,7 +219,7 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
     private void pintarResumen(ResumenPedidoData pedido) { // Rellena todos los campos visuales con el pedido recibido.
         tvNumeroPedido.setText("Pedido nº " + pedido.numeroPedido); // Muestra el número de pedido.
         tvPartner.setText("Partner: " + pedido.partner); // Muestra el partner.
-        tvComercial.setText("Comercial: " + pedido.comercial + " · Delegación " + pedido.delegacion); // Muestra comercial y delegación.
+        tvComercial.setText("Comercial: " + pedido.comercial + " · Delegación: " + pedido.delegacion); // Muestra comercial y delegación.
         tvFecha.setText("Fecha del pedido: " + pedido.fecha); // Muestra la fecha.
         tvFicheroPedidos.setText("📄 pedidos_2026-12-13.json"); // Muestra el nombre del fichero JSON asociado.
 

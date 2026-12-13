@@ -11,4 +11,8 @@ public interface UsuarioDao {
             "WHERE username = :username AND password_hash = :passwordHash AND activo = 1 " + // ...cuyo username y hash coincidan y esté activo. :nombre enlaza con el parámetro del método
             "LIMIT 1")                                    // Como mucho una fila
     Usuario login(String username, String passwordHash); // Devuelve el Usuario encontrado o null si no hay coincidencia
+
+    /** Devuelve el comercial por su id (para escribir su nombre en el pedido). */
+    @Query("SELECT * FROM usuarios WHERE id_usuario = :idUsuario LIMIT 1")
+    Usuario obtenerPorId(int idUsuario);
 }

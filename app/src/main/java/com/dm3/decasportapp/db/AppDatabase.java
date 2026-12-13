@@ -16,6 +16,7 @@ public abstract class AppDatabase extends RoomDatabase { // abstract: Room gener
 
     public abstract UsuarioDao usuarioDao(); // Da acceso al DAO de usuarios; Room implementa este método
     public abstract ClienteDao clienteDao(); // Da acceso al DAO de clientes (partner); Room implementa este método
+    public abstract DelegacionDao delegacionDao(); // Da acceso al DAO de delegaciones (nombre y email); Room implementa este método
     public abstract ProductoDao productoDao(); // Da acceso al DAO de productos (catálogo); Room implementa este método
 
     private static volatile AppDatabase INSTANCE; // Única instancia de la base de datos (Singleton). volatile: visible entre hilos

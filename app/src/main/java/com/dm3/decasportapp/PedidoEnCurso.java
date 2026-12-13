@@ -6,6 +6,10 @@ import java.util.LinkedHashMap; // Mapa que conserva el orden en que se añadier
 import java.util.List;          // Listas
 import java.util.Map;           // Mapas clave -> valor
 
+import java.text.SimpleDateFormat; // Formatea fechas a texto (ej: "dd/MM/yyyy")
+import java.util.Date;             // Representa una fecha y hora
+import java.util.Locale;           // Define el idioma y región para el formato
+
 /**
  * Pedido que el comercial está preparando ahora mismo.
  *
@@ -26,6 +30,8 @@ public final class PedidoEnCurso {
     // ----- Partner elegido para el pedido -----
     private int idPartner = -1;          // -1 = ningún partner elegido todavía
     private String nombrePartner = "";   // Nombre del partner elegido
+
+    private String fecha = "";           // Fecha del pedido: se fija UNA vez, al empezar
 
     private PedidoEnCurso() { // Constructor privado: nadie fuera puede hacer "new PedidoEnCurso()"
     }
@@ -80,11 +86,20 @@ public final class PedidoEnCurso {
         return total;
     }
 
-    /** Vacía el pedido entero (líneas y partner). */
+    /** Vacía el pedido entero (líneas, partner y fecha). */
     public void vaciar() {
-        cantidades.clear(); // Borra todas las líneas
-        idPartner = -1;     // Olvida el partner
+        cantidades.clear();
+        idPartner = -1;
         nombrePartner = "";
+        fecha = ""; // La próxima vez se fijará la fecha del nuevo pedido
+    }
+
+    /** Fecha del sistema al empezar el pedido. No cambia al girar la pantalla. */
+    public String getFecha() {
+        if (fecha.isEmpty()) { // Primera vez: fijamos la fecha de hoy
+            fecha = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
+        }
+        return fecha;
     }
 
     /** Solo borra las líneas (botón "Vaciar pedido"): conserva el partner elegido. */
