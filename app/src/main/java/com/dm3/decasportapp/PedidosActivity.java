@@ -2,25 +2,46 @@ package com.dm3.decasportapp; // Paquete principal de la app
 
 import android.content.Intent; // Intent para leer los extras que manda el menú
 import android.os.Bundle;      // Datos de estado de la Activity
+import android.view.View;      // Clase base de las vistas
+import android.widget.Button;  // Botón
+import android.widget.TextView; // Etiqueta de texto
 
-import androidx.appcompat.app.AppCompatActivity; // Clase base de las pantallas
+import androidx.appcompat.app.AppCompatActivity;         // Clase base de las pantallas
+import androidx.recyclerview.widget.LinearLayoutManager; // Coloca las filas una debajo de otra
+import androidx.recyclerview.widget.RecyclerView;        // Lista desplazable
 
+import com.dm3.decasportapp.db.AppDatabase; // Base de datos Room
+import com.dm3.decasportapp.db.Producto;    // Artículo del catálogo
 import com.google.android.material.appbar.MaterialToolbar; // Barra superior con el botón atrás
 
+import java.util.List; // Listas
+
 /**
- * Realizar pedidos: elegir partner, añadir productos, resumen y confirmación.
- * PANTALLA PENDIENTE: la abre el menú (MainActivity) y ya recibe los datos de la sesión.
- * Quien la implemente solo tiene que añadir su lógica dentro de onCreate (o en nuevos métodos).
+ * Realizar pedidos - PASO "Selección de artículos y cálculo del pedido".
+ *
+ * Qué hace:
+ *  1. Lee el catálogo de la delegación desde SQLite (en un Thread, nunca en el hilo principal).
+ *  2. Lo muestra con botones - y + para elegir las unidades de cada artículo (máximo = existencias).
+ *  3. Cada vez que cambia una cantidad recalcula y muestra: nº de artículos, unidades y TOTAL en euros.
+ *  4. Las cantidades se guardan en PedidoEnCurso, así se conservan al salir y volver a la pantalla.
+ *
+ * Pendiente para los siguientes puntos: elegir partner, pantalla de resumen y confirmar el pedido.
  */
-public class PedidosActivity extends AppCompatActivity { // Pantalla de esta opción del menú
+public class PedidosActivity extends AppCompatActivity implements PedidoProductoAdapter.CambioListener {
 
     private int idUsuarioSesion = -1;    // Id del comercial conectado (llega desde MainActivity)
     private int idDelegacionSesion = -1; // Id de su delegación (llega desde MainActivity)
 
+    private PedidoProductoAdapter adapter; // Adaptador de la lista de artículos
+    private TextView tvVacio;              // Mensaje "no hay artículos" cuando el catálogo está vacío
+    private TextView tvLineas;             // Texto "N artículos · M unidades"
+    private TextView tvTotal;              // Importe total del pedido
+    private Button btnVaciar;              // Botón para quitar todas las cantidades
+
     @Override
     protected void onCreate(Bundle savedInstanceState) { // Se ejecuta al crearse la pantalla
         super.onCreate(savedInstanceState);               // Obligatorio: llama al onCreate de la clase padre
-        setContentView(R.layout.activity_pedidos);                   // Carga res/layout/activity_pedidos.xml
+        setContentView(R.layout.activity_pedidos);        // Carga res/layout/activity_pedidos.xml
 
         Intent intent = getIntent();                                       // Intent con el que se abrió esta pantalla
         if (intent != null) {                                              // Comprueba que exista
@@ -30,5 +51,51 @@ public class PedidosActivity extends AppCompatActivity { // Pantalla de esta opc
 
         MaterialToolbar toolbar = findViewById(R.id.toolbarPedidos); // Barra superior del layout
         toolbar.setNavigationOnClickListener(v -> finish()); // La flecha atrás cierra esta pantalla y vuelve al menú
+
+        tvVacio = findViewById(R.id.tvVacioPedido);     // Enlaza el texto de lista vacía
+        tvLineas = findViewById(R.id.tvResumenLineas);  // Enlaza el texto de artículos y unidades
+        tvTotal = findViewById(R.id.tvTotalPedido);     // Enlaza el importe total
+        btnVaciar = findViewById(R.id.btnVaciarPedido); // Enlaza el botón vaciar
+
+        adapter = new PedidoProductoAdapter(this);                         // Adaptador; "this" recibirá los avisos de cambio
+        RecyclerView lista = findViewById(R.id.rvPedidoProductos);         // Lista desplazable del layout
+        lista.setLayoutManager(new LinearLayoutManager(this));             // Filas una debajo de otra
+        lista.setAdapter(adapter);                                         // Conecta la lista con el adaptador
+
+        // Botón "Vaciar pedido": pone todas las cantidades a 0 y redibuja
+        btnVaciar.setOnClickListener(v -> {
+            PedidoEnCurso.get().vaciar();         // Borra las líneas del pedido
+            adapter.notifyDataSetChanged();       // Redibuja las filas con cantidad 0
+            actualizarTotales();                  // Recalcula el total (será 0,00 €)
+        });
+
+        cargarCatalogo(); // Lee los artículos de SQLite y los muestra
+    }
+
+    /** Lee el catálogo de la delegación en un Thread y lo muestra en la lista. */
+    private void cargarCatalogo() {
+        final AppDatabase db = AppDatabase.getInstance(this); // Base de datos (Singleton)
+        new Thread(() -> { // Hilo de fondo: Room no permite consultar en el hilo principal
+            final List<Producto> lista = db.productoDao().obtenerPorDelegacion(idDelegacionSesion); // Consulta SQLite
+            runOnUiThread(() -> { // Volvemos al hilo principal para tocar la interfaz
+                adapter.setProductos(lista);                                   // Rellena la lista
+                tvVacio.setVisibility(lista.isEmpty() ? View.VISIBLE : View.GONE); // Aviso si no hay artículos
+                actualizarTotales();                                           // Muestra el total de lo que ya hubiera elegido
+            });
+        }).start(); // Arranca el hilo
+    }
+
+    /** Se llama desde el adaptador cada vez que el comercial pulsa - o +. */
+    @Override
+    public void alCambiarCantidad() {
+        actualizarTotales(); // Recalcula el total
+    }
+
+    /** Recalcula y escribe: nº de artículos, unidades y total en euros. */
+    private void actualizarTotales() {
+        PedidoEnCurso pedido = PedidoEnCurso.get(); // Pedido en curso (cantidades elegidas)
+        tvLineas.setText(getString(R.string.pedido_lineas, pedido.numLineas(), pedido.totalUnidades())); // "N artículos · M unidades"
+        tvTotal.setText(CalculoPedido.formatear(pedido.totalCentimos(adapter.getProductos()))); // Total en euros
+        btnVaciar.setEnabled(pedido.numLineas() > 0); // Solo se puede vaciar si hay algo elegido
     }
 }

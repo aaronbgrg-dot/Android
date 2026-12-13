@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Eskaera: hautaketa eta kalkulua -->
+    <string name="pedido_menos">−</string>
+    <string name="pedido_mas">+</string>
+    <string name="pedido_lineas">%1$d artikulu · %2$d unitate</string>
+    <string name="pedido_vaciar">Eskaera hustu</string>
+    <string name="pedido_sin_catalogo">Ez dago artikulurik gordeta. Ireki Katalogoa eta sakatu Eguneratu katalogoa.</string>
+</resources>

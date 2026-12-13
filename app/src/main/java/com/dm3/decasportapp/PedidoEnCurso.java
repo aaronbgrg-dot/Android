@@ -1,0 +1,83 @@
+package com.dm3.decasportapp; // Paquete principal de la app
+
+import com.dm3.decasportapp.db.Producto; // Artículo del catálogo
+
+import java.util.LinkedHashMap; // Mapa que conserva el orden en que se añadieron los datos
+import java.util.List;          // Listas
+import java.util.Map;           // Mapas clave -> valor
+
+/**
+ * Pedido que el comercial está preparando ahora mismo.
+ *
+ * Es un SINGLETON (una única instancia para toda la app), igual que AppDatabase:
+ * así las cantidades elegidas NO se pierden al salir de la pantalla y volver a entrar,
+ * ni al girar el móvil. Solo guarda en memoria: si Android cierra la app, se vacía
+ * (guardarlo en SQLite como borrador se hará en la parte de "flujo del pedido").
+ *
+ * Guarda solo pares "id del artículo -> unidades". Los precios se leen siempre del catálogo.
+ */
+public final class PedidoEnCurso {
+
+    private static PedidoEnCurso instancia; // La única instancia que existirá
+
+    // Cantidad elegida de cada artículo. Solo se guardan los que tienen al menos 1 unidad.
+    private final Map<Integer, Integer> cantidades = new LinkedHashMap<>();
+
+    private PedidoEnCurso() { // Constructor privado: nadie fuera puede hacer "new PedidoEnCurso()"
+    }
+
+    /** Devuelve la instancia única (la crea la primera vez). synchronized: seguro si dos hilos la piden a la vez. */
+    public static synchronized PedidoEnCurso get() {
+        if (instancia == null) {              // Primera vez: todavía no existe
+            instancia = new PedidoEnCurso();  // La creamos
+        }
+        return instancia;                     // Siempre devolvemos la misma
+    }
+
+    /** Unidades elegidas de un artículo (0 si no se ha elegido). */
+    public int getCantidad(int idProducto) {
+        Integer c = cantidades.get(idProducto); // Busca el artículo en el mapa
+        return c == null ? 0 : c;               // Si no está, son 0 unidades
+    }
+
+    /** Fija las unidades de un artículo. Si son 0 (o menos) el artículo se quita del pedido. */
+    public void setCantidad(int idProducto, int cantidad) {
+        if (cantidad <= 0) {                        // 0 unidades = no está en el pedido
+            cantidades.remove(idProducto);          // Lo quitamos del mapa
+        } else {
+            cantidades.put(idProducto, cantidad);   // Lo añadimos o actualizamos
+        }
+    }
+
+    /** Número de artículos distintos en el pedido (las "líneas"). */
+    public int numLineas() {
+        return cantidades.size(); // Un elemento del mapa = una línea
+    }
+
+    /** Total de unidades de todos los artículos juntos. */
+    public int totalUnidades() {
+        int suma = 0;                                  // Acumulador
+        for (int c : cantidades.values()) suma += c;   // Suma las unidades de cada línea
+        return suma;
+    }
+
+    /**
+     * Importe total del pedido, en céntimos.
+     * Recorre el catálogo y, por cada artículo elegido, suma precio x cantidad.
+     */
+    public long totalCentimos(List<Producto> catalogo) {
+        long total = 0;                                      // Acumulador en céntimos
+        for (Producto p : catalogo) {                        // Mira cada artículo del catálogo
+            int cant = getCantidad(p.getIdProducto());       // ¿Cuántas unidades se han elegido?
+            if (cant > 0) {                                  // Solo cuentan los elegidos
+                total += CalculoPedido.subtotalCentimos(p.getPrecioVenta(), cant); // Suma su subtotal
+            }
+        }
+        return total;
+    }
+
+    /** Vacía el pedido (al cancelar o al confirmarlo). */
+    public void vaciar() {
+        cantidades.clear(); // Borra todas las líneas
+    }
+}

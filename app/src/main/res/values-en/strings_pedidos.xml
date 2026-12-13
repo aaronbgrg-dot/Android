@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Order: selection and calculation -->
+    <string name="pedido_menos">−</string>
+    <string name="pedido_mas">+</string>
+    <string name="pedido_lineas">%1$d items · %2$d units</string>
+    <string name="pedido_vaciar">Clear order</string>
+    <string name="pedido_sin_catalogo">No saved items. Open the Catalog and tap Update catalog.</string>
+</resources>

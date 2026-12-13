@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Fila de UN artículo en la pantalla de pedido (la usa PedidoProductoAdapter).
+  Izquierda: imagen. Centro: nombre, código, precio, existencias. Derecha/abajo: botones - y +, cantidad y subtotal.
+-->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="10dp"
+    app:cardBackgroundColor="@android:color/white"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="1dp">
+
+    <!-- Contenedor vertical: arriba los datos del artículo, abajo el selector de cantidad -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <!-- Parte de arriba: imagen + textos -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Imagen del artículo (la carga Glide desde imagen_url) -->
+            <ImageView
+                android:id="@+id/ivPedidoProducto"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:contentDescription="@string/titulo_catalogo"
+                android:scaleType="centerCrop" />
+
+            <!-- Datos del artículo -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvPedidoNombre"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#102A43"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvPedidoCodigo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#627D98"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/tvPedidoPrecio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#0B6E4F"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvPedidoExistencias"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Parte de abajo: [-] cantidad [+] ........ subtotal -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Botón restar una unidad -->
+            <Button
+                android:id="@+id/btnPedidoMenos"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="56dp"
+                android:layout_height="48dp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:padding="0dp"
+                android:text="@string/pedido_menos"
+                android:textSize="20sp" />
+
+            <!-- Cantidad elegida -->
+            <TextView
+                android:id="@+id/tvPedidoCantidad"
+                android:layout_width="48dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                tools:text="0"
+                android:textColor="#102A43"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                />
+
+            <!-- Botón sumar una unidad -->
+            <Button
+                android:id="@+id/btnPedidoMas"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="56dp"
+                android:layout_height="48dp"
+                android:insetLeft="0dp"
+                android:insetRight="0dp"
+                android:padding="0dp"
+                android:text="@string/pedido_mas"
+                android:textSize="20sp" />
+
+            <!-- Subtotal de la línea (precio x cantidad), pegado a la derecha -->
+            <TextView
+                android:id="@+id/tvPedidoSubtotal"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:textColor="#102A43"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

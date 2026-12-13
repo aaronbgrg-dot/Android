@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Realizar pedidos: elegir partner, añadir productos, resumen y confirmación.
-  PANTALLA PENDIENTE: de momento solo tiene la barra superior con el botón atrás y un aviso.
-  Quien implemente esta sección debe sustituir el TextView central por su diseño
-  (se mantiene la barra superior para que todas las pantallas se vean igual).
+  Realizar pedidos - paso "Selección de artículos y cálculo del pedido".
+  Arriba: barra con el título y la flecha atrás.
+  Centro: lista de artículos con botones - y +.
+  Abajo (fija): artículos/unidades, total en euros y botón para vaciar el pedido.
 -->
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F6F9">
+    android:background="#F4F6F9"
+    android:orientation="vertical">
 
-    <!-- Barra superior fija con el título de la sección (igual que en Clientes/Partners) -->
+    <!-- Barra superior fija (igual que en las demás pantallas) -->
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -28,14 +29,73 @@
             app:titleTextColor="@android:color/white" />
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Aviso temporal: sustituir por el contenido real de la pantalla -->
-    <TextView
+    <!-- Zona central: la lista ocupa todo el espacio libre (weight 1) y el aviso de vacío va encima -->
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:padding="32dp"
-        android:text="@string/seccion_en_construccion"
-        android:textColor="#334E68"
-        android:textSize="16sp"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- Lista de artículos con selector de cantidad -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvPedidoProductos"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingTop="12dp"
+            android:paddingBottom="8dp" />
+
+        <!-- Aviso si no hay catálogo guardado (oculto por defecto) -->
+        <TextView
+            android:id="@+id/tvVacioPedido"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:padding="32dp"
+            android:text="@string/pedido_sin_catalogo"
+            android:textColor="#334E68"
+            android:textSize="16sp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Barra inferior fija con los totales -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/white"
+        android:elevation="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <!-- Izquierda: nº de artículos y unidades, y debajo el total -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvResumenLineas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#627D98"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvTotalPedido"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#102A43"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Derecha: vaciar el pedido -->
+        <Button
+            android:id="@+id/btnVaciarPedido"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/pedido_vaciar" />
+    </LinearLayout>
+</LinearLayout>
