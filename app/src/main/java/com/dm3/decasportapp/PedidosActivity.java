@@ -22,6 +22,8 @@ import android.widget.Spinner;
 import com.dm3.decasportapp.db.Cliente;
 import java.util.ArrayList;
 
+import android.widget.Toast;
+
 /**
  * Realizar pedidos - PASO "Selección de artículos y cálculo del pedido".
  *
@@ -78,9 +80,23 @@ public class PedidosActivity extends AppCompatActivity implements PedidoProducto
         Button btnVerResumen = findViewById(R.id.btnVerResumen);
         if (btnVerResumen != null) {
             btnVerResumen.setOnClickListener(v -> {
+
+                PedidoEnCurso pedido = PedidoEnCurso.get(); // Obtiene los datos actuales del pedido que se está preparando
+                if (pedido.getIdPartner() == -1) {
+                    // Muestra un mensaje flotante avisando de que hay que elegir un partner
+                    Toast.makeText(this, R.string.pedido_aviso_partner, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (pedido.numLineas() == 0) {
+                    // Muestra un mensaje flotante avisando de que el pedido está vacío
+                    Toast.makeText(this, R.string.pedido_aviso_vacio, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                // Prepara el salto desde la pantalla actual (PedidosActivity) a la de resumen (ResumenPedidoActivity)
                 Intent intentResumen = new Intent(PedidosActivity.this, ResumenPedidoActivity.class);
                 intentResumen.putExtra("USUARIO_ID", idUsuarioSesion);
                 intentResumen.putExtra("DELEGACION_ID", idDelegacionSesion);
+                // Ejecuta el salto y abre la pantalla de resumen del pedido
                 startActivity(intentResumen);
             });
         }

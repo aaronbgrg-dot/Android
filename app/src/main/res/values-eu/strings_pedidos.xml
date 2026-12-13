@@ -9,4 +9,6 @@
     <string name="pedido_sin_catalogo">Ez dago artikulurik gordeta. Ireki Katalogoa eta sakatu Eguneratu katalogoa.</string>
     <string name="pedido_elegir_partner">Eskaeraren bazkidea</string>
     <string name="pedido_sin_partner">Aukeratu bazkide bat</string>
+    <string name="pedido_aviso_partner">Aukeratu lehenik eskaeraren bazkidea.</string>
+    <string name="pedido_aviso_vacio">Gehitu gutxienez artikulu bat eskaerara.</string>
 </resources>

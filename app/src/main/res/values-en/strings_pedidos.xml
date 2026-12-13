@@ -9,4 +9,6 @@
     <string name="pedido_sin_catalogo">No saved items. Open the Catalog and tap Update catalog.</string>
     <string name="pedido_elegir_partner">Order partner</string>
     <string name="pedido_sin_partner">Select a partner</string>
+    <string name="pedido_aviso_partner">Choose the order partner first.</string>
+    <string name="pedido_aviso_vacio">Add at least one item to the order.</string>
 </resources>

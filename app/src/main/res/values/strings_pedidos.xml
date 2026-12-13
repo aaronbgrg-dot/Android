@@ -9,4 +9,6 @@
     <string name="pedido_sin_catalogo">No hay artículos guardados. Abre el Catálogo y pulsa Actualizar catálogo.</string>
     <string name="pedido_elegir_partner">Partner del pedido</string>
     <string name="pedido_sin_partner">Selecciona un partner</string>
+    <string name="pedido_aviso_partner">Elige primero el partner del pedido.</string>
+    <string name="pedido_aviso_vacio">Añade al menos un artículo al pedido.</string>
 </resources>
