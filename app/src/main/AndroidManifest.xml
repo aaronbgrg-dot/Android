@@ -74,6 +74,9 @@
         <activity
             android:name=".GestionActivity"
             android:exported="false" />
+        <activity
+            android:name=".ResumenPedidoActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
