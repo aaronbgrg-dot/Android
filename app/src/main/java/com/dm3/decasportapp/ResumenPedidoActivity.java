@@ -97,6 +97,8 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
         super.onCreate(savedInstanceState); // Ejecuta la inicialización base de AppCompatActivity.
         setContentView(R.layout.activity_resumen_pedido); // Carga el diseño XML de la pantalla de resumen.
 
+        PedidoEnCurso.get().restaurarSiVacio(this); // Si Android mató la app, recupera el borrador
+
         int idUsuario = getIntent().getIntExtra("USUARIO_ID", -1); // Lee el ID del comercial enviado desde PedidosActivity.
         int idDelegacion = getIntent().getIntExtra("DELEGACION_ID", -1); // Lee el ID de delegación enviado desde PedidosActivity.
 
@@ -124,6 +126,15 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
         // Cargar artículos y cantidades reales desde PedidoEnCurso + Room
         cargarPedidoDesdeEnCurso(idUsuario, idDelegacion); // Inicia la carga de datos reales en segundo plano.
     } // Fin de onCreate.
+
+    /** Guarda el borrador cada vez que la pantalla deja de verse (giro, segundo plano...). */
+    @Override
+    protected void onStop() {
+        // Ejecuta el comportamiento estándar de Android al detener la pantalla
+        super.onStop();
+        // Guarda el estado actual del pedido en el disco del móvil para que no se pierda si el sistema cierra la app
+        PedidoEnCurso.get().guardar(this);
+    }
 
     // Construye el resumen con los productos que tengan cantidad > 0
     private void cargarPedidoDesdeEnCurso(int idUsuario, int idDelegacion) { // Lee el pedido en curso y los productos de Room.
@@ -188,6 +199,9 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
                 return;
             }
             estado.confirmar(); // Marca confirmado y asigna el número de pedido
+
+            estado.guardar(this); // Guarda ya el estado confirmado por si se cierra la app
+
             pedidoActual.numeroPedido = estado.getNumeroPedido();
             tvNumeroPedido.setText("Pedido nº " + pedidoActual.numeroPedido);
             mostrarEstadoConfirmado(pedidoActual);
@@ -235,6 +249,7 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
     private void terminarSiConfirmado() {
         if (PedidoEnCurso.get().isConfirmado()) {
             PedidoEnCurso.get().vaciar();
+            PedidoEnCurso.get().borrarGuardado(this);
         }
     }
 

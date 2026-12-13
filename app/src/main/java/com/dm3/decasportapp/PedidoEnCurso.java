@@ -10,6 +10,10 @@ import java.text.SimpleDateFormat; // Formatea fechas a texto (ej: "dd/MM/yyyy")
 import java.util.Date;             // Representa una fecha y hora
 import java.util.Locale;           // Define el idioma y región para el formato
 
+import android.content.Context; // Da acceso a recursos y funciones del sistema en la aplicación.
+import android.content.SharedPreferences; // Permite guardar y leer datos sencillos de forma persistente (como la sesión).
+
+
 /**
  * Pedido que el comercial está preparando ahora mismo.
  *
@@ -35,6 +39,8 @@ public final class PedidoEnCurso {
 
     private boolean confirmado = false;  // true cuando se pulsa "Confirmar pedido"
     private String numeroPedido = "";    // Se asigna al confirmar
+
+    private static final String PREFS = "pedido_en_curso"; // Nombre del fichero de SharedPreferences
 
     private PedidoEnCurso() { // Constructor privado: nadie fuera puede hacer "new PedidoEnCurso()"
     }
@@ -144,5 +150,71 @@ public final class PedidoEnCurso {
         this.idPartner = id; // Asigna el ID recibido al partner del pedido actual
 
         this.nombrePartner = nombre == null ? "" : nombre; // Asigna el nombre recibido; si viene vacío o nulo, guarda un texto en blanco para evitar errores
+    }
+
+    /** Guarda el borrador en disco, por si Android mata la app en segundo plano. */
+    public synchronized void guardar(Context ctx) {
+        // Crea un constructor de texto eficiente para juntar todos los productos y cantidades en una sola cadena
+        StringBuilder sb = new StringBuilder();
+        // Recorre cada producto y su cantidad en el pedido para convertirlos al formato "id:cantidad;"
+        for (Map.Entry<Integer, Integer> e : cantidades.entrySet()) {
+            // Añade el ID del producto, dos puntos, la cantidad y un punto y coma al texto
+            sb.append(e.getKey()).append(':').append(e.getValue()).append(';');
+        }
+        // Abre el archivo de preferencias privadas de la app y empieza a editarlo
+        ctx.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                // Guarda el texto con todos los productos y cantidades
+                .putString("lineas", sb.toString())
+                // Guarda el ID del partner elegido
+                .putInt("idPartner", idPartner)
+                // Guarda el nombre del partner elegido
+                .putString("nombrePartner", nombrePartner)
+                // Guarda la fecha del pedido
+                .putString("fecha", fecha)
+                // Guarda si el pedido ya está confirmado o no
+                .putBoolean("confirmado", confirmado)
+                // Guarda el número de pedido generado
+                .putString("numeroPedido", numeroPedido)
+                // Aplica y guarda todos los cambios en disco en segundo plano
+                .apply();
+    }
+
+    /** Recupera el borrador del disco SOLO si en memoria no hay nada. */
+    public synchronized void restaurarSiVacio(Context ctx) {
+        // Si ya hay productos, un partner o el pedido está confirmado en memoria, no hace nada y sale
+        if (!cantidades.isEmpty() || idPartner != -1 || confirmado) return;
+        // Abre el archivo de preferencias donde se guardó el borrador del pedido
+        SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        // Lee el texto de las líneas y lo trocea por cada punto y coma (;) para sacar cada producto
+        for (String par : sp.getString("lineas", "").split(";")) {
+            // Separa cada trozo por los dos puntos (:) para obtener por un lado el ID y por otro la cantidad
+            String[] x = par.split(":");
+            // Comprueba que se hayan obtenido exactamente 2 datos (ID y cantidad)
+            if (x.length == 2) {
+                // Intenta convertir ambos textos a números enteros de forma segura
+                try {
+                    // Añade el producto (ID) y sus unidades (cantidad) de vuelta al pedido en memoria
+                    cantidades.put(Integer.parseInt(x[0]), Integer.parseInt(x[1]));
+                } catch (NumberFormatException ignorada) {
+                    // Si algún dato estaba corrupto y no es un número válido, lo ignora y sigue con el siguiente
+                }
+            }
+        }
+        // Recupera el ID del partner guardado (o -1 si no había ninguno)
+        idPartner = sp.getInt("idPartner", -1);
+        // Recupera el nombre del partner guardado (o texto vacío si no había)
+        nombrePartner = sp.getString("nombrePartner", "");
+        // Recupera la fecha guardada del pedido
+        fecha = sp.getString("fecha", "");
+        // Recupera el estado de confirmación del pedido
+        confirmado = sp.getBoolean("confirmado", false);
+        // Recupera el número de pedido guardado
+        numeroPedido = sp.getString("numeroPedido", "");
+    }
+
+    /** Borra el borrador guardado en disco (al terminar el pedido). */
+    public void borrarGuardado(Context ctx) {
+        // Abre el archivo de preferencias, borra todo su contenido y aplica el cambio
+        ctx.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply();
     }
 }

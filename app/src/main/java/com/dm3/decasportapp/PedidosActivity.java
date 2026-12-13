@@ -54,6 +54,8 @@ public class PedidosActivity extends AppCompatActivity implements PedidoProducto
         super.onCreate(savedInstanceState);               // Obligatorio: llama al onCreate de la clase padre
         setContentView(R.layout.activity_pedidos);        // Carga res/layout/activity_pedidos.xml
 
+        PedidoEnCurso.get().restaurarSiVacio(this); // Si Android mató la app, recupera el borrador guardado
+
         Intent intent = getIntent();                                       // Intent con el que se abrió esta pantalla
         if (intent != null) {                                              // Comprueba que exista
             idUsuarioSesion = intent.getIntExtra("USUARIO_ID", -1);         // Lee USUARIO_ID (-1 si no llegó)
@@ -123,6 +125,15 @@ public class PedidosActivity extends AppCompatActivity implements PedidoProducto
             actualizarTotales();
             if (spPartner.getAdapter() != null) spPartner.setSelection(0, false); // Vuelve a "Selecciona un partner"
         }
+    }
+
+    /** Al salir de la pantalla (girar, segundo plano...) guarda el borrador en disco. */
+    @Override
+    protected void onStop() {
+        // Ejecuta el comportamiento estándar de Android al detener la pantalla
+        super.onStop();
+        // Guarda el estado actual del pedido en el disco del móvil para que no se pierda si el sistema cierra la app
+        PedidoEnCurso.get().guardar(this);
     }
 
     /** Carga la lista de partners del comercial y los muestra en el menú desplegable de la pantalla */
