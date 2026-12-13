@@ -13,11 +13,16 @@ import androidx.recyclerview.widget.LinearLayoutManager; // Coloca los elementos
 import androidx.recyclerview.widget.RecyclerView; // Lista reciclable eficiente para mostrar filas de datos.
 import com.dm3.decasportapp.db.AppDatabase; // Acceso a la base de datos Room del proyecto.
 import com.dm3.decasportapp.db.Producto; // Entidad que representa un producto del catálogo en Room.
+import java.io.File; // Representa el fichero JSON creado en disco.
+import java.io.IOException; // Excepción al escribir en el fichero.
 import java.text.SimpleDateFormat; // Permite dar formato de texto a fechas.
 import java.util.ArrayList; // Implementación de lista dinámica que crece según se añaden elementos.
 import java.util.Date; // Representa la fecha y hora actuales.
 import java.util.List; // Interfaz genérica para trabajar con colecciones ordenadas.
 import java.util.Locale; // Permite formatear números y monedas según una configuración regional.
+import org.json.JSONArray; // Array JSON estándar de Android.
+import org.json.JSONException; // Excepción si ocurre un error al crear el JSON.
+import org.json.JSONObject; // Objeto JSON estándar de Android.
 
 public class ResumenPedidoActivity extends AppCompatActivity { // Define la pantalla de resumen del pedido.
 
@@ -81,6 +86,7 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
     private Button btnModificar; // Botón para volver atrás y modificar el pedido.
     private Button btnConfirmarPedido; // Botón para confirmar el pedido.
     private Button btnEnviarEmail; // Botón para preparar el envío por correo a delegación.
+    private boolean pedidoConfirmado = false; // Controla si el pedido ya ha sido confirmado antes de enviarlo.
 
     @Override // Sobrescribe el método inicial del ciclo de vida de la Activity.
     protected void onCreate(Bundle savedInstanceState) { // Se ejecuta al abrir esta pantalla.
@@ -156,21 +162,52 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
         }).start(); // Arranca el hilo en segundo plano.
     } // Fin de cargarPedidoDesdeEnCurso.
 
-    // Conecta los botones Confirmar y Enviar email con el pedido actual
+    // Conecta los botones Confirmar y Enviar email respetando el orden: primero confirmar, luego enviar
     private void configurarBotonesAccion(ResumenPedidoData pedidoActual) { // Configura los listeners de los botones inferiores.
-        btnConfirmarPedido.setOnClickListener(v -> { // Acción al pulsar Confirmar pedido.
+        btnEnviarEmail.setEnabled(false); // Desactiva "Enviar por email" hasta que el pedido esté confirmado.
+
+        btnConfirmarPedido.setOnClickListener(v -> { // Acción al pulsar "Confirmar pedido".
+            pedidoConfirmado = true; // Marca el pedido como confirmado.
+            // Si en PedidoEnCurso tienes un método para vaciarlo (ej. vaciar() o reiniciar()), llámalo aquí:
+            // PedidoEnCurso.get().vaciar(); // Descomenta y ajusta al nombre real del método en PedidoEnCurso.
+
             tvEstadoConfirmacion.setText( // Escribe el mensaje de confirmación con el número y total del pedido.
-                    "Pedido " + pedidoActual.numeroPedido + " confirmado (" + formatearEuros(pedidoActual.getTotal()) + ")." // Texto del mensaje.
+                    "Pedido " + pedidoActual.numeroPedido + " confirmado (" + formatearEuros(pedidoActual.getTotal()) + "). Ya puedes enviarlo por email." // Texto del mensaje.
             ); // Cierra setText.
             tvEstadoConfirmacion.setVisibility(View.VISIBLE); // Muestra el texto de confirmación en pantalla.
             btnConfirmarPedido.setEnabled(false); // Desactiva el botón para evitar confirmaciones repetidas.
+            btnEnviarEmail.setEnabled(true); // Habilita "Enviar por email" una vez confirmado el pedido.
         }); // Cierra el listener de btnConfirmarPedido.
 
-        btnEnviarEmail.setOnClickListener(v -> { // Acción al pulsar Enviar por email.
-            tvEstadoConfirmacion.setText( // Muestra un aviso de preparación de envío a la delegación.
-                    "Preparado envío a delegación (" + pedidoActual.delegacion + ")." // Texto del aviso.
-            ); // Cierra setText.
-            tvEstadoConfirmacion.setVisibility(View.VISIBLE); // Muestra el texto de estado en pantalla.
+        btnEnviarEmail.setOnClickListener(v -> { // Se ejecuta al pulsar "Enviar por email".
+            if (!pedidoConfirmado) { // Impide generar el JSON si el pedido aún no se ha confirmado.
+                tvEstadoConfirmacion.setText("Primero debes confirmar el pedido antes de enviarlo por email."); // Avisa al usuario.
+                tvEstadoConfirmacion.setVisibility(View.VISIBLE); // Muestra el texto de estado.
+                return; // Sale sin crear ningún archivo.
+            } // Cierra la comprobación de pedidoConfirmado.
+
+            btnEnviarEmail.setEnabled(false); // Evita pulsaciones dobles mientras guarda el archivo.
+            tvEstadoConfirmacion.setText("Generando nuevo fichero JSON del pedido confirmado..."); // Aviso inicial en pantalla.
+            tvEstadoConfirmacion.setVisibility(View.VISIBLE); // Muestra el texto de estado.
+
+            new Thread(() -> { // Escribe en disco en un hilo secundario para no bloquear la UI.
+                try { // Intenta generar el JSON y guardarlo en la carpeta de pedidos.
+                    String marcaTiempo = new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(new Date()); // Crea una marca única con fecha, hora y milisegundos.
+                    String nombreFichero = "pedido_" + marcaTiempo + ".json"; // Forma un nombre único por cada pedido confirmado.
+                    String contenidoJson = construirJsonPedido(pedidoActual); // Genera el JSON con las líneas y el total del pedido.
+                    File ficheroCreado = AccesoDatosPedidos.guardarNuevoPedidoJson(getApplicationContext(), nombreFichero, contenidoJson); // Crea la carpeta si no existe y guarda el nuevo .json.
+
+                    runOnUiThread(() -> { // Vuelve al hilo principal para actualizar las vistas.
+                        tvFicheroPedidos.setText("📄 " + ficheroCreado.getName()); // Actualiza el nombre visible del fichero.
+                        tvEstadoConfirmacion.setText("Nuevo JSON guardado en: " + ficheroCreado.getAbsolutePath()); // Muestra la ruta completa del archivo creado.
+                    }); // Cierra runOnUiThread.
+                } catch (IOException | JSONException e) { // Captura errores de escritura o de formato JSON.
+                    runOnUiThread(() -> { // Vuelve al hilo principal para mostrar el error.
+                        tvEstadoConfirmacion.setText("Error al crear el JSON: " + e.getMessage()); // Informa del fallo al usuario.
+                        btnEnviarEmail.setEnabled(true); // Reactiva el botón para reintentar si hubo error.
+                    }); // Cierra runOnUiThread.
+                } // Cierra el bloque try-catch.
+            }).start(); // Arranca el hilo en segundo plano.
         }); // Cierra el listener de btnEnviarEmail.
     } // Fin de configurarBotonesAccion.
 
@@ -194,6 +231,34 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
 
         tvTotalPedido.setText(formatearEuros(pedido.getTotal())); // Muestra el importe total formateado en euros.
     } // Fin de pintarResumen.
+
+    // Construye el texto JSON con los datos del pedido actual
+    private String construirJsonPedido(ResumenPedidoData pedido) throws JSONException { // Convierte ResumenPedidoData a JSON.
+        JSONObject raiz = new JSONObject(); // Objeto principal del JSON.
+        raiz.put("numeroPedido", pedido.numeroPedido); // Número de pedido.
+        raiz.put("fecha", pedido.fecha); // Fecha del pedido.
+        raiz.put("comercial", pedido.comercial); // Comercial activo.
+        raiz.put("delegacion", pedido.delegacion); // Delegación del pedido.
+        raiz.put("partner", pedido.partner); // Partner del pedido.
+        raiz.put("total", pedido.getTotal()); // Total calculado.
+
+        JSONArray lineasJson = new JSONArray(); // Lista JSON de artículos con cantidad > 0.
+        if (pedido.lineas != null) { // Comprueba que haya lista de líneas.
+            for (LineaResumen linea : pedido.lineas) { // Recorre cada línea del pedido.
+                if (linea.cantidad > 0) { // Solo incluye artículos pedidos.
+                    JSONObject item = new JSONObject(); // Objeto JSON de la línea.
+                    item.put("codigo", linea.codigo); // Código del artículo.
+                    item.put("nombre", linea.nombre); // Nombre del artículo.
+                    item.put("cantidad", linea.cantidad); // Unidades pedidas.
+                    item.put("precioUnitario", linea.precioUnitario); // Precio unitario.
+                    item.put("importe", linea.getImporte()); // Importe de la línea.
+                    lineasJson.put(item); // Añade la línea al array.
+                } // Cierra el if de cantidad mayor que cero.
+            } // Cierra el bucle for de líneas.
+        } // Cierra el if de pedido.lineas no nulo.
+        raiz.put("lineas", lineasJson); // Inserta las líneas en el objeto raíz.
+        return raiz.toString(2); // Devuelve el JSON formateado con sangría.
+    } // Fin de construirJsonPedido.
 
     private String formatearEuros(double importe) { // Formatea un importe decimal en euros con dos decimales.
         return String.format(Locale.GERMANY, "%.2f €", importe); // Aplica formato europeo (coma decimal y símbolo €).
