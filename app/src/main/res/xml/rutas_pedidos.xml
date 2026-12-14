@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lista de carpetas de la app que se pueden compartir con otras apps (Gmail, Outlook...) -->
+<paths>
+    <!-- Comparte la carpeta "files/pedidos/", que es donde AccesoDatosPedidos guarda los ficheros .json.
+         name="pedidos" -> nombre interno que aparecerá en la dirección del fichero compartido
+         path="pedidos/" -> la subcarpeta que se comparte (dentro de la carpeta "files" privada de la app) -->
+    <files-path name="pedidos" path="pedidos/" />
+</paths>

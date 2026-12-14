@@ -31,6 +31,9 @@ import android.widget.Toast; // Muestra mensajes emergentes breves (avisos flota
 import android.content.ActivityNotFoundException; // Error que salta si no existe ninguna app capaz de hacer lo que pedimos
 import android.content.Intent;                    // "Mensaje" que se manda a Android para abrir otra pantalla o app
 
+import android.content.ClipData;               // Permite dar permiso de lectura a la app de correo sobre el adjunto
+import android.net.Uri;                        // Dirección especial (content://...) con la que se identifica el fichero adjunto
+import androidx.core.content.FileProvider;     // Genera esa dirección segura para compartir un fichero privado
 
 public class ResumenPedidoActivity extends AppCompatActivity { // Define la pantalla de resumen del pedido.
 
@@ -229,7 +232,7 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
                         tvFicheroPedidos.setText("📄 " + ficheroCreado.getName());
                         tvEstadoConfirmacion.setText("JSON guardado: " + ficheroCreado.getAbsolutePath());
                         btnEnviarEmail.setEnabled(true);
-                        lanzarEmail(pedidoActual); // Abre el selector de apps de correo
+                        lanzarEmail(ficheroCreado, pedidoActual); // Abre el selector de correo con el JSON adjunto
                     });
                 } catch (IOException | JSONException e) {
                     runOnUiThread(() -> {
@@ -253,15 +256,17 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
     }
 
     /**
-     * Abre el selector de apps de correo (Gmail, Outlook...) con destinatario, asunto y cuerpo rellenos.
-     * El usuario elige la app y pulsa Enviar.
+     * Abre el selector de apps de correo (Gmail, Outlook...) con destinatario, asunto y cuerpo rellenos
+     * y el JSON del pedido ya adjunto. El usuario elige la app y pulsa Enviar.
      */
-    private void lanzarEmail(ResumenPedidoData pedido) {                                      // Método que prepara y abre el correo
+    private void lanzarEmail(File fichero, ResumenPedidoData pedido) {                        // Método que prepara y abre el correo con el fichero adjunto
+        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", fichero); // Crea la dirección segura (content://) del fichero JSON para compartirlo
+
         int unidades = 0;                                                                     // Contador de unidades totales (se usa en el cuerpo del correo)
-        for (LineaResumen linea : pedido.lineas) unidades += linea.cantidad;                  // Suma las unidades de cada línea del pedido
+        for (LineaResumen l : pedido.lineas) unidades += l.cantidad;                          // Suma las unidades de cada línea del pedido
 
         String asunto = getString(R.string.email_asunto, pedido.numeroPedido, pedido.partner, pedido.fecha); // Construye el asunto rellenando los huecos del texto
-        String cuerpo = getString(R.string.email_cuerpo, pedido.numeroPedido, pedido.fecha, pedido.partner,  // Construye el cuerpo rellenando los huecos del texto
+        String cuerpo = getString(R.string.email_cuerpo, pedido.numeroPedido, pedido.fecha, pedido.partner, // Construye el cuerpo rellenando los huecos del texto
                 pedido.comercial, pedido.lineas.size(), unidades, formatearEuros(pedido.getTotal()));        // (comercial, nº de artículos, unidades y total)
 
         Intent envio = new Intent(Intent.ACTION_SEND);                                        // Crea el "mensaje" de Android que significa "quiero enviar algo"
@@ -269,13 +274,16 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
         envio.putExtra(Intent.EXTRA_EMAIL, new String[]{emailDelegacion});                    // Pone el destinatario: la delegación
         envio.putExtra(Intent.EXTRA_SUBJECT, asunto);                                         // Pone el asunto
         envio.putExtra(Intent.EXTRA_TEXT, cuerpo);                                            // Pone el cuerpo del mensaje
+        envio.putExtra(Intent.EXTRA_STREAM, uri);                                             // Adjunta el fichero JSON
+        envio.setClipData(ClipData.newRawUri("pedido", uri));                            // Hace que el permiso de lectura llegue a la app de correo que se elija
+        envio.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);                                // Da permiso temporal a la app de correo para LEER el fichero (solo leer)
 
         try {                                                                                 // Intenta abrir el selector de apps
             startActivity(Intent.createChooser(envio, getString(R.string.email_selector)));   // Muestra la ventana para elegir Gmail, Outlook, etc.
         } catch (ActivityNotFoundException e) {                                               // Si el móvil no tiene ninguna app de correo...
             Toast.makeText(this, R.string.email_sin_app, Toast.LENGTH_LONG).show();    // ...avisa al usuario con un mensaje
         }                                                                                     // Fin del try/catch
-    }                                                                                         // Fin del método lanzarEmail
+    }                                                                                         // Fin del método lanzarEmail                                                                                        // Fin del método lanzarEmail
 
     /** Si el pedido ya estaba confirmado, lo da por terminado y vacía el pedido en curso. */
     private void terminarSiConfirmado() {

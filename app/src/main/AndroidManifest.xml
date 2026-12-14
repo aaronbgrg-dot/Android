@@ -77,6 +77,23 @@
         <activity
             android:name=".ResumenPedidoActivity"
             android:exported="false" />
+
+        <!-- FILEPROVIDER: componente de Android que da permiso temporal a otras apps (Gmail, Outlook...)
+             para LEER un fichero privado de nuestra app, sin dejarles tocar nada más.
+             name="androidx.core.content.FileProvider"     -> la clase de Android que hace este trabajo
+             authorities="${applicationId}.fileprovider"   -> nombre único de este proveedor (el id de la app + ".fileprovider")
+             exported="false"                              -> otras apps no pueden usarlo por su cuenta, solo cuando nosotros les damos permiso
+             grantUriPermissions="true"                    -> permite que nosotros demos permiso temporal de lectura sobre un fichero concreto -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <!-- Le indica al FileProvider qué carpetas puede compartir: las que listamos en res/xml/file_paths.xml -->
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/rutas_pedidos" />
+        </provider>
     </application>
 
 </manifest>
