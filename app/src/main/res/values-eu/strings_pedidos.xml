@@ -11,4 +11,12 @@
     <string name="pedido_sin_partner">Aukeratu bazkide bat</string>
     <string name="pedido_aviso_partner">Aukeratu lehenik eskaeraren bazkidea.</string>
     <string name="pedido_aviso_vacio">Gehitu gutxienez artikulu bat eskaerara.</string>
+    <!-- Posta-mezuaren gaia. %1$s = eskaera zenbakia, %2$s = bazkidea, %3$s = data -->
+    <string name="email_asunto">%1$s eskaera - %2$s - %3$s</string>
+    <!-- Posta-mezuaren gorputza -->
+    <string name="email_cuerpo">Kaixo,\n\n%2$s egunean egindako %1$s eskaera eransten dut.\n\nBazkidea: %3$s\nSaltzailea: %4$s\nArtikuluak: %5$d (%6$d unitate)\nGuztira: %7$s\n\nXehetasun osoak erantsitako JSON fitxategian daude.\n\nAgur bero bat,\n%4$s</string>
+    <!-- Posta aplikazioa aukeratzeko leihoaren izenburua -->
+    <string name="email_selector">Bidali eskaera honekin…</string>
+    <!-- Telefonoak posta aplikaziorik ez badu ateratzen den mezua -->
+    <string name="email_sin_app">Ez dago posta aplikaziorik instalatuta.</string>
 </resources>

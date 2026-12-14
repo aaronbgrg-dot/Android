@@ -11,4 +11,13 @@
     <string name="pedido_sin_partner">Select a partner</string>
     <string name="pedido_aviso_partner">Choose the order partner first.</string>
     <string name="pedido_aviso_vacio">Add at least one item to the order.</string>
+    <!-- Email subject. %1$s = order number, %2$s = partner, %3$s = date -->
+    <string name="email_asunto">Order %1$s - %2$s - %3$s</string>
+    <!-- Email body. %1$s = number, %2$s = date, %3$s = partner, %4$s = sales rep,
+         %5$d = number of items, %6$d = units, %7$s = total amount -->
+    <string name="email_cuerpo">Hello,\n\nPlease find attached order %1$s placed on %2$s.\n\nPartner: %3$s\nSales rep: %4$s\nItems: %5$d (%6$d units)\nTotal amount: %7$s\n\nThe full detail is in the attached JSON file.\n\nBest regards,\n%4$s</string>
+    <!-- Title of the window that lets the user pick the email app -->
+    <string name="email_selector">Send order with…</string>
+    <!-- Message when the phone has no email app -->
+    <string name="email_sin_app">No email app installed.</string>
 </resources>

@@ -11,4 +11,13 @@
     <string name="pedido_sin_partner">Selecciona un partner</string>
     <string name="pedido_aviso_partner">Elige primero el partner del pedido.</string>
     <string name="pedido_aviso_vacio">Añade al menos un artículo al pedido.</string>
+    <!-- Asunto del correo. %1$s = número de pedido, %2$s = partner, %3$s = fecha -->
+    <string name="email_asunto">Pedido %1$s - %2$s - %3$s</string>
+    <!-- Cuerpo del correo. %1$s = número, %2$s = fecha, %3$s = partner, %4$s = comercial,
+         %5$d = nº de artículos, %6$d = unidades, %7$s = importe total -->
+    <string name="email_cuerpo">Hola,\n\nAdjunto el pedido %1$s realizado el %2$s.\n\nPartner: %3$s\nComercial: %4$s\nArtículos: %5$d (%6$d unidades)\nImporte total: %7$s\n\nEl detalle completo va en el fichero JSON adjunto.\n\nUn saludo,\n%4$s</string>
+    <!-- Título de la ventana que deja elegir la app de correo -->
+    <string name="email_selector">Enviar pedido con…</string>
+    <!-- Mensaje si el móvil no tiene ninguna app de correo -->
+    <string name="email_sin_app">No hay ninguna app de correo instalada.</string>
 </resources>

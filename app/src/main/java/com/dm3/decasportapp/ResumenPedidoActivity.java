@@ -28,6 +28,9 @@ import com.dm3.decasportapp.db.Usuario; // Entidad que representa un usuario/com
 
 import android.widget.Toast; // Muestra mensajes emergentes breves (avisos flotantes) en pantalla.
 
+import android.content.ActivityNotFoundException; // Error que salta si no existe ninguna app capaz de hacer lo que pedimos
+import android.content.Intent;                    // "Mensaje" que se manda a Android para abrir otra pantalla o app
+
 
 public class ResumenPedidoActivity extends AppCompatActivity { // Define la pantalla de resumen del pedido.
 
@@ -91,6 +94,8 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
     private Button btnModificar; // Botón para volver atrás y modificar el pedido.
     private Button btnConfirmarPedido; // Botón para confirmar el pedido.
     private Button btnEnviarEmail; // Botón para preparar el envío por correo a delegación.
+
+    private String emailDelegacion = ""; // Dirección de correo a la que se enviará el pedido: la de la delegación (se lee de la base de datos)
 
     @Override // Sobrescribe el método inicial del ciclo de vida de la Activity.
     protected void onCreate(Bundle savedInstanceState) { // Se ejecuta al abrir esta pantalla.
@@ -164,6 +169,7 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
 
             String textoComercial = (comercial != null && !comercial.nombreCompleto.isEmpty()) ? comercial.nombreCompleto : (idUsuario > 0 ? "comercial_" + idUsuario : "comercial01"); // Compone el identificador del comercial.
             String textoDelegacion = (delegacion != null && !delegacion.nombre.isEmpty()) ? delegacion.nombre : (idDelegacion > 0 ? String.valueOf(idDelegacion) : "General"); // Compone el texto de la delegación.
+            emailDelegacion = (delegacion != null && delegacion.email != null) ? delegacion.email : ""; // Guarda el email de la delegación (vacío si no se encontró)
             String textoPartner = pedidoEnCurso.getIdPartner() == -1 ? getString(R.string.pedido_sin_partner) : pedidoEnCurso.getNombrePartner();
             String numero = pedidoEnCurso.isConfirmado() ? pedidoEnCurso.getNumeroPedido() : "PED-BORRADOR";
 
@@ -223,6 +229,7 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
                         tvFicheroPedidos.setText("📄 " + ficheroCreado.getName());
                         tvEstadoConfirmacion.setText("JSON guardado: " + ficheroCreado.getAbsolutePath());
                         btnEnviarEmail.setEnabled(true);
+                        lanzarEmail(pedidoActual); // Abre el selector de apps de correo
                     });
                 } catch (IOException | JSONException e) {
                     runOnUiThread(() -> {
@@ -244,6 +251,31 @@ public class ResumenPedidoActivity extends AppCompatActivity { // Define la pant
         btnModificar.setEnabled(false);       // Ya confirmado: no se modifica
         btnEnviarEmail.setEnabled(true);
     }
+
+    /**
+     * Abre el selector de apps de correo (Gmail, Outlook...) con destinatario, asunto y cuerpo rellenos.
+     * El usuario elige la app y pulsa Enviar.
+     */
+    private void lanzarEmail(ResumenPedidoData pedido) {                                      // Método que prepara y abre el correo
+        int unidades = 0;                                                                     // Contador de unidades totales (se usa en el cuerpo del correo)
+        for (LineaResumen linea : pedido.lineas) unidades += linea.cantidad;                  // Suma las unidades de cada línea del pedido
+
+        String asunto = getString(R.string.email_asunto, pedido.numeroPedido, pedido.partner, pedido.fecha); // Construye el asunto rellenando los huecos del texto
+        String cuerpo = getString(R.string.email_cuerpo, pedido.numeroPedido, pedido.fecha, pedido.partner,  // Construye el cuerpo rellenando los huecos del texto
+                pedido.comercial, pedido.lineas.size(), unidades, formatearEuros(pedido.getTotal()));        // (comercial, nº de artículos, unidades y total)
+
+        Intent envio = new Intent(Intent.ACTION_SEND);                                        // Crea el "mensaje" de Android que significa "quiero enviar algo"
+        envio.setType("message/rfc822");                                                      // Indica que es un correo: así solo salen apps de email en el selector
+        envio.putExtra(Intent.EXTRA_EMAIL, new String[]{emailDelegacion});                    // Pone el destinatario: la delegación
+        envio.putExtra(Intent.EXTRA_SUBJECT, asunto);                                         // Pone el asunto
+        envio.putExtra(Intent.EXTRA_TEXT, cuerpo);                                            // Pone el cuerpo del mensaje
+
+        try {                                                                                 // Intenta abrir el selector de apps
+            startActivity(Intent.createChooser(envio, getString(R.string.email_selector)));   // Muestra la ventana para elegir Gmail, Outlook, etc.
+        } catch (ActivityNotFoundException e) {                                               // Si el móvil no tiene ninguna app de correo...
+            Toast.makeText(this, R.string.email_sin_app, Toast.LENGTH_LONG).show();    // ...avisa al usuario con un mensaje
+        }                                                                                     // Fin del try/catch
+    }                                                                                         // Fin del método lanzarEmail
 
     /** Si el pedido ya estaba confirmado, lo da por terminado y vacía el pedido en curso. */
     private void terminarSiConfirmado() {
