@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity; // Clase base para Activities c
 import androidx.recyclerview.widget.LinearLayoutManager; // Dispone los elementos del RecyclerView en lista vertical.
 import androidx.recyclerview.widget.RecyclerView; // Lista reciclable para mostrar clientes/partners.
 
+import com.dm3.decasportapp.api.ClientesApi; // Clase que conecta con /decasport/clientesApp por HTTP.
 import com.dm3.decasportapp.db.AppDatabase; // Base de datos Room de la aplicación.
 import com.dm3.decasportapp.db.Cliente; // Entidad Cliente de Room.
 import com.dm3.decasportapp.db.ClienteDao; // Interfaz DAO con consultas/operaciones sobre Cliente.
@@ -26,11 +27,11 @@ import java.util.List; // Interfaz genérica de listas.
 import java.util.concurrent.ExecutorService; // Ejecutor para tareas en hilo secundario.
 import java.util.concurrent.Executors; // Fábrica de ejecutores de hilos.
 
-// Actividad principal para consultar, filtrar y dar de alta clientes/partners.
+// Actividad principal para consultar, filtrar, editar y dar de alta clientes/partners.
 public class ClientesPartnersActivity extends AppCompatActivity { // Declara la clase pública ClientesPartnersActivity.
 
-    // Hilo único en segundo plano para no bloquear la UI al leer/escribir en Room.
-    private final ExecutorService dbExecutor = Executors.newSingleThreadExecutor(); // Ejecutor de base de datos.
+    // Hilo único en segundo plano para no bloquear la UI al leer/escribir en Room o red.
+    private final ExecutorService dbExecutor = Executors.newSingleThreadExecutor(); // Ejecutor en segundo plano.
     // Lista completa en memoria para filtrar rápido por nombre, localidad o ambos.
     private final List<Cliente> todosLosClientes = new ArrayList<>(); // Almacena todos los clientes cargados.
     // Lista de valores disponibles en el Spinner de localidades.
@@ -42,13 +43,15 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
 
     private EditText etBuscarCliente; // Campo de búsqueda por nombre.
     private Spinner spLocalidadBuscar; // Desplegable de filtro por localidad.
-    private EditText etNombreCliente; // Campo de alta: nombre del cliente/partner.
-    private EditText etDireccionCliente; // Campo de alta: dirección.
-    private EditText etLocalidad; // Campo de alta: localidad del cliente/partner.
-    private EditText etTelefonoCliente; // Campo de alta: teléfono.
-    private EditText etEmailCliente; // Campo de alta: correo electrónico.
-    private MaterialButton btnDarDeAlta; // Botón para guardar el nuevo cliente/partner.
+    private EditText etNombreCliente; // Campo de alta/edición: nombre del cliente/partner.
+    private EditText etDireccionCliente; // Campo de alta/edición: dirección.
+    private EditText etLocalidad; // Campo de alta/edición: localidad del cliente/partner.
+    private EditText etTelefonoCliente; // Campo de alta/edición: teléfono.
+    private EditText etEmailCliente; // Campo de alta/edición: correo electrónico.
+    private MaterialButton btnDarDeAlta; // Botón reutilizado para dar de alta o guardar cambios.
 
+    private Cliente clienteEnEdicion = null; // Guarda el cliente actual al editar; null si es alta nueva.
+    private CharSequence textoBotonOriginal; // Guarda el texto inicial del botón para restaurarlo.
     private int idUsuarioSesion = -1; // Guarda el ID del usuario recibido por Intent desde MainActivity.
     private int idDelegacionSesion = -1; // Guarda el ID de delegación recibido por Intent desde MainActivity.
 
@@ -78,26 +81,25 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
         etLocalidad = findViewById(R.id.etLocalidad); // Enlaza el campo de localidad del XML.
         etTelefonoCliente = findViewById(R.id.etTelefonoCliente); // Enlaza el campo de teléfono.
         etEmailCliente = findViewById(R.id.etEmailCliente); // Enlaza el campo de email.
-        btnDarDeAlta = findViewById(R.id.btnDarDeAlta); // Enlaza el botón de dar de alta.
+        btnDarDeAlta = findViewById(R.id.btnDarDeAlta); // Enlaza el botón principal.
+        textoBotonOriginal = btnDarDeAlta.getText(); // Guarda el texto original del botón en el idioma actual.
 
         configurarSpinnerLocalidades(); // Prepara el desplegable de localidades.
         configurarRecyclerView(); // Prepara la lista y las acciones de editar/eliminar.
-        configurarListeners(); // Conecta búsqueda, filtro y botón de alta.
+        configurarListeners(); // Conecta búsqueda, filtro y botón de guardar/alta.
 
-        // Carga los registros existentes desde Room al abrir la pantalla.
+        // Carga los registros existentes desde la API (con respaldo en Room) al abrir la pantalla.
         cargarClientes(); // Dispara la lectura inicial de clientes.
     } // Fin de onCreate.
 
     // Configura el Spinner con la opción inicial traducida ("Todas" / "Guztiak" / "All").
     private void configurarSpinnerLocalidades() { // Inicializa el adaptador de localidades.
-        // CAMBIO 1: opción inicial del Spinner desde strings_clientes.xml.
-        localidadesDisponibles.add(getString(R.string.todas_las_localidades));
+        localidadesDisponibles.add(getString(R.string.todas_las_localidades)); // Añade opción inicial traducida.
         localidadAdapter = new ArrayAdapter<>( // Crea el adaptador con el diseño estándar de Spinner.
                 this, // Contexto de la Activity actual.
                 android.R.layout.simple_spinner_item, // Layout para el elemento seleccionado.
                 localidadesDisponibles // Lista de localidades a mostrar.
         ); // Cierra el constructor de ArrayAdapter.
-        // Define el diseño de cada fila cuando se despliega el Spinner.
         localidadAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item); // Layout desplegable.
         spLocalidadBuscar.setAdapter(localidadAdapter); // Asigna el adaptador al Spinner.
     } // Fin de configurarSpinnerLocalidades.
@@ -107,19 +109,19 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
         RecyclerView rvClientes = findViewById(R.id.rvClientesPartners); // Busca el RecyclerView en el XML.
         rvClientes.setLayoutManager(new LinearLayoutManager(this)); // Lista vertical estándar.
 
-        // Crea la instancia de ClienteItemView implementando su interfaz de eventos.
-        clienteItemView = new ClienteItemView(new ClienteItemView.OnClienteActionListener() { // Crea el listener de fila.
-            @Override // Se ejecuta al pulsar el icono de editar en una fila.
-            public void onEditar(Cliente cliente) { // Recibe el cliente seleccionado para editar.
-                etNombreCliente.setText(cliente.getNombre()); // Carga el nombre en el formulario.
-                etDireccionCliente.setText(cliente.getDireccion()); // Carga la dirección en el formulario.
-                etLocalidad.setText(cliente.getLocalidad() != null ? cliente.getLocalidad() : ""); // Carga localidad.
-                // getTelefono() devuelve int, así que se convierte a String para setText(...).
-                String telTexto = cliente.getTelefono() > 0 ? String.valueOf(cliente.getTelefono()) : ""; // Formatea teléfono.
-                etTelefonoCliente.setText(telTexto); // Carga el teléfono en su campo.
-                etEmailCliente.setText(cliente.getEmail()); // Carga el email en su campo.
-                Toast.makeText(ClientesPartnersActivity.this, // Avisa al usuario del registro cargado.
-                        "Editando: " + cliente.getNombre(), Toast.LENGTH_SHORT).show(); // Muestra el Toast.
+        clienteItemView = new ClienteItemView(new ClienteItemView.OnClienteActionListener() { // Crea listener de fila.
+            @Override // Se ejecuta al pulsar el botón de editar en una fila de la lista.
+            public void onEditar(Cliente cliente) { // Recibe el cliente seleccionado.
+                clienteEnEdicion = cliente; // Marca que estamos editando este cliente concreto.
+                etNombreCliente.setText(cliente.getNombre()); // Rellena el campo nombre.
+                etDireccionCliente.setText(cliente.getDireccion()); // Rellena el campo dirección.
+                etLocalidad.setText(cliente.getLocalidad() != null ? cliente.getLocalidad() : ""); // Rellena localidad.
+                String telTexto = cliente.getTelefono() > 0 ? String.valueOf(cliente.getTelefono()) : ""; // Texto tel.
+                etTelefonoCliente.setText(telTexto); // Rellena el campo teléfono.
+                etEmailCliente.setText(cliente.getEmail()); // Rellena el campo email.
+                btnDarDeAlta.setText(R.string.btn_guardar_cambios); // Cambia el botón a "Guardar cambios" traducido.
+                Toast.makeText(ClientesPartnersActivity.this, // Avisa qué cliente se está editando.
+                        "Editando: " + cliente.getNombre(), Toast.LENGTH_SHORT).show(); // Muestra Toast.
             } // Fin de onEditar.
 
             @Override // Se ejecuta al pulsar el icono de eliminar en una fila.
@@ -130,11 +132,10 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
         rvClientes.setAdapter(clienteItemView); // Conecta ClienteItemView al RecyclerView.
     } // Fin de configurarRecyclerView.
 
-    // Registra los listeners de texto, selección de localidad y botón de alta.
+    // Registra los listeners de texto, selección de localidad y botón de guardar/alta.
     private void configurarListeners() { // Conecta los eventos de la interfaz.
-        // Filtra cada vez que el usuario escribe o borra caracteres en el buscador.
         etBuscarCliente.addTextChangedListener(new TextWatcher() { // Añade escuchador al EditText de búsqueda.
-            @Override // Antes de cambiar el texto (no se necesita acción aquí).
+            @Override // Antes de cambiar el texto.
             public void beforeTextChanged(CharSequence s, int start, int count, int after) { } // Sin acción previa.
 
             @Override // Mientras cambia el texto, reaplica los filtros combinados.
@@ -142,37 +143,54 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
                 aplicarFiltros(); // Refresca la lista filtrada.
             } // Fin de onTextChanged.
 
-            @Override // Después de cambiar el texto (no se necesita acción aquí).
+            @Override // Después de cambiar el texto.
             public void afterTextChanged(Editable s) { } // Sin acción posterior.
         }); // Cierra el TextWatcher.
 
-        // Filtra cada vez que se elige otra localidad en el Spinner.
         spLocalidadBuscar.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() { // Listener del Spinner.
             @Override // Al seleccionar un elemento del Spinner.
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) { // Al elegir opción.
                 aplicarFiltros(); // Refresca la lista filtrada por localidad y nombre.
             } // Fin de onItemSelected.
 
-            @Override // Si no hay selección (no se necesita acción aquí).
+            @Override // Si no hay selección.
             public void onNothingSelected(AdapterView<?> parent) { } // Sin acción si no hay selección.
         }); // Cierra el OnItemSelectedListener.
 
-        // Al pulsar "Dar de alta", valida y guarda un nuevo cliente en segundo plano.
         btnDarDeAlta.setOnClickListener(v -> guardarNuevoCliente()); // Llama a guardarNuevoCliente al pulsar.
     } // Fin de configurarListeners.
 
-    // Lee todos los clientes desde Room en un hilo secundario.
-    private void cargarClientes() { // Consulta todos los registros de la tabla clientes.
-        dbExecutor.execute(() -> { // Ejecuta la consulta en el hilo de base de datos.
-            // Comprueba que "obtenerTodos()" exista con ese nombre exacto en tu ClienteDao.
-            List<Cliente> clientesBD = clienteDao.obtenerTodos(); // Obtiene los clientes desde Room.
-            runOnUiThread(() -> { // Vuelve al hilo principal para actualizar la UI.
-                todosLosClientes.clear(); // Limpia la lista en memoria.
-                if (clientesBD != null) { // Si la consulta devolvió datos.
-                    todosLosClientes.addAll(clientesBD); // Guarda la copia actualizada.
-                } // Cierra el if de clientesBD.
-                actualizarSpinnerLocalidades(); // Refresca las localidades disponibles.
-                aplicarFiltros(); // Aplica búsqueda y localidad sobre la nueva lista.
+    // Lee los clientes desde la API en segundo plano; si falla (red o servidor caído), usa Room como respaldo.
+    private void cargarClientes() { // Consulta los clientes desde la API o, en su defecto, desde Room.
+        dbExecutor.execute(() -> { // Ejecuta el trabajo en un hilo secundario para no bloquear la UI.
+            List<Cliente> clientesObtenidos = null; // Lista donde se guardarán los clientes obtenidos.
+            boolean vinoDeApi = false; // Indica si los datos llegaron correctamente desde la API.
+
+            try { // Intenta obtener los datos actualizados desde el servidor remoto.
+                clientesObtenidos = ClientesApi.descargarClientes(); // Llama al GET de /decasport/clientesApp.
+                vinoDeApi = true; // Marca que la descarga desde la API tuvo éxito.
+            } catch (Exception e) { // Si falla la red, el servidor está caído o da error HTTP...
+                clientesObtenidos = clienteDao.obtenerTodos(); // ...lee los clientes guardados en Room como respaldo.
+            } // Cierra el bloque try-catch.
+
+            final List<Cliente> listaFinal = clientesObtenidos; // Copia final para usar dentro de runOnUiThread.
+            final boolean desdeApi = vinoDeApi; // Copia final del indicador de origen para la UI.
+
+            runOnUiThread(() -> { // Vuelve al hilo principal (UI) para actualizar la pantalla con seguridad.
+                todosLosClientes.clear(); // Limpia la lista en memoria antes de cargar los nuevos datos.
+                if (listaFinal != null) { // Comprueba que la lista no sea nula antes de añadir elementos.
+                    todosLosClientes.addAll(listaFinal); // Guarda la copia actualizada de clientes en memoria.
+                } // Cierra el if de listaFinal.
+                actualizarSpinnerLocalidades(); // Refresca las localidades disponibles en el desplegable.
+                aplicarFiltros(); // Reaplica los filtros de búsqueda por nombre y localidad sobre la lista.
+
+                if (!desdeApi) { // Si no se pudo cargar desde la API (se usó Room como respaldo)...
+                    Toast.makeText( // Muestra un aviso breve en pantalla al usuario.
+                            ClientesPartnersActivity.this, // Contexto de la Activity actual.
+                            "Sin conexión con el servidor: mostrando datos locales", // Mensaje de respaldo local.
+                            Toast.LENGTH_SHORT // Duración corta del Toast.
+                    ).show(); // Muestra el mensaje en pantalla.
+                } // Cierra el if de aviso cuando no viene de la API.
             }); // Cierra runOnUiThread.
         }); // Cierra dbExecutor.execute.
     } // Fin de cargarClientes.
@@ -182,15 +200,12 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
         String seleccionAnterior = (String) spLocalidadBuscar.getSelectedItem(); // Guarda elección actual.
 
         localidadesDisponibles.clear(); // Vacía opciones anteriores.
-        // CAMBIO 2: mantiene la opción inicial traducida al reconstruir el Spinner.
-        localidadesDisponibles.add(getString(R.string.todas_las_localidades));
+        localidadesDisponibles.add(getString(R.string.todas_las_localidades)); // Añade opción inicial traducida.
 
         for (Cliente c : todosLosClientes) { // Recorre todos los clientes cargados.
-            // Comprueba que getLocalidad() exista con ese nombre en tu clase Cliente.
             String loc = c.getLocalidad(); // Obtiene la localidad del cliente.
             if (loc != null) { // Evita NullPointerException si es null.
                 String limpia = loc.trim(); // Quita espacios en blanco sobrantes.
-                // Añade la localidad solo si no está vacía ni repetida.
                 if (!limpia.isEmpty() && !contieneIgnorandoMayusculas(localidadesDisponibles, limpia)) { // Valida única.
                     localidadesDisponibles.add(limpia); // Añade la localidad al desplegable.
                 } // Cierra validación de no vacía y no duplicada.
@@ -199,7 +214,6 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
 
         localidadAdapter.notifyDataSetChanged(); // Avisa al Spinner de que cambió su lista.
 
-        // Si había una localidad seleccionada antes, intenta volver a seleccionarla.
         if (seleccionAnterior != null) { // Comprueba si había selección previa.
             int idx = buscarIndiceIgnorandoMayusculas(localidadesDisponibles, seleccionAnterior); // Busca índice.
             if (idx >= 0) { // Si sigue existiendo en la lista.
@@ -212,11 +226,10 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
     private void aplicarFiltros() { // Filtra los clientes mostrados en el RecyclerView.
         String textoNombre = etBuscarCliente.getText().toString().trim().toLowerCase(); // Texto buscado.
         String localidadSeleccionada = (String) spLocalidadBuscar.getSelectedItem(); // Localidad elegida.
-        // CAMBIO 3: obtiene el texto traducido de "Todas" para no filtrar cuando se elija.
-        String opcionTodas = getString(R.string.todas_las_localidades);
+        String opcionTodas = getString(R.string.todas_las_localidades); // Texto traducido de opción "Todas".
 
         boolean filtrarPorLocalidad = localidadSeleccionada != null
-                && !opcionTodas.equalsIgnoreCase(localidadSeleccionada);
+                && !opcionTodas.equalsIgnoreCase(localidadSeleccionada); // Comprueba si hay filtro de localidad.
         String locFiltro = filtrarPorLocalidad ? localidadSeleccionada.trim().toLowerCase() : ""; // Normaliza filtro.
 
         List<Cliente> resultado = new ArrayList<>(); // Lista filtrada que se mostrará en pantalla.
@@ -235,69 +248,101 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
         clienteItemView.setClientes(resultado); // Envía la lista filtrada a ClienteItemView.
     } // Fin de aplicarFiltros.
 
-    // Valida el formulario e inserta un nuevo Cliente en Room.
-    private void guardarNuevoCliente() { // Lee los campos, valida y guarda el nuevo cliente.
-        String nombre = etNombreCliente.getText().toString().trim(); // Lee nombre sin espacios extremos.
+    // Valida el formulario y guarda un cliente nuevo o actualiza el que está en edición.
+    private void guardarNuevoCliente() { // Lee campos, valida y guarda en API y Room.
+        String nombre = etNombreCliente.getText().toString().trim(); // Lee nombre sin espacios sobrantes.
         String direccion = etDireccionCliente.getText().toString().trim(); // Lee dirección.
-        String localidad = etLocalidad.getText().toString().trim(); // Lee localidad escrita en el formulario.
+        String localidad = etLocalidad.getText().toString().trim(); // Lee localidad.
         String telefonoTexto = etTelefonoCliente.getText().toString().trim(); // Lee teléfono como texto.
         String email = etEmailCliente.getText().toString().trim(); // Lee email.
 
-        if (nombre.isEmpty()) { // El nombre es obligatorio para dar de alta.
-            // CAMBIO 4: error de nombre obligatorio traducido.
-            etNombreCliente.setError(getString(R.string.error_nombre_obligatorio));
-            etNombreCliente.requestFocus(); // Enfoca el campo nombre.
-            return; // Cancela el guardado.
-        } // Cierra validación de nombre.
+        if (nombre.isEmpty()) { // Comprueba que el nombre no esté vacío.
+            etNombreCliente.setError(getString(R.string.error_nombre_obligatorio)); // Error traducido.
+            etNombreCliente.requestFocus(); // Pone el foco en nombre.
+            return; // Cancela si está vacío.
+        } // Fin validación nombre.
 
-        if (localidad.isEmpty()) { // Comprueba que se haya introducido una localidad.
-            // CAMBIO 5: error de localidad obligatoria traducido.
-            etLocalidad.setError(getString(R.string.error_localidad_obligatoria));
-            etLocalidad.requestFocus(); // Enfoca el campo localidad.
-            return; // Cancela el guardado si falta la localidad.
-        } // Cierra validación de localidad.
+        if (localidad.isEmpty()) { // Comprueba que la localidad no esté vacía.
+            etLocalidad.setError(getString(R.string.error_localidad_obligatoria)); // Error traducido.
+            etLocalidad.requestFocus(); // Pone el foco en localidad.
+            return; // Cancela si está vacía.
+        } // Fin validación localidad.
 
-        int telefonoNumero = 0; // Valor por defecto si el campo de teléfono está vacío.
-        if (!telefonoTexto.isEmpty()) { // Si el usuario escribió un teléfono.
-            try { // Intenta convertir el texto a número entero.
-                telefonoNumero = Integer.parseInt(telefonoTexto); // Convierte el texto a int.
-            } catch (NumberFormatException e) { // Si no es un número entero válido.
-                etTelefonoCliente.setError("Teléfono no válido"); // Marca error en el campo.
-                etTelefonoCliente.requestFocus(); // Enfoca el campo teléfono.
+        int telefonoNumero = 0; // Valor por defecto si no se escribe teléfono.
+        if (!telefonoTexto.isEmpty()) { // Si hay texto en teléfono...
+            try { // Intenta convertirlo a entero.
+                telefonoNumero = Integer.parseInt(telefonoTexto); // Convierte String a int.
+            } catch (NumberFormatException e) { // Si no es un número válido...
+                etTelefonoCliente.setError("Teléfono no válido"); // Muestra error en el campo.
+                etTelefonoCliente.requestFocus(); // Pone el foco en teléfono.
                 return; // Cancela el guardado.
-            } // Cierra bloque catch.
-        } // Cierra comprobación de teléfono no vacío.
+            } // Fin catch.
+        } // Fin validación teléfono.
 
         final int telFinal = telefonoNumero; // Copia final para usar dentro del hilo secundario.
-        final int idUser = idUsuarioSesion > 0 ? idUsuarioSesion : 1;
-        final int idDeleg = idDelegacionSesion > 0 ? idDelegacionSesion : 1;
+        final int idUser = idUsuarioSesion > 0 ? idUsuarioSesion : 1; // ID usuario activo (o 1).
+        final int idDeleg = idDelegacionSesion > 0 ? idDelegacionSesion : 1; // ID delegación activa (o 1).
 
-        dbExecutor.execute(() -> { // Ejecuta inserción fuera del hilo principal.
-            Cliente nuevo = new Cliente(); // Crea una nueva instancia de Cliente.
-            nuevo.setIdUsuario(idUser); // Asigna el ID de usuario recibido desde MainActivity (o 1 por defecto).
-            nuevo.setIdDelegacion(idDeleg); // Asigna el ID de delegación recibido desde MainActivity (o 1 por defecto).
-            nuevo.setNombre(nombre); // Asigna el nombre del cliente/partner.
-            nuevo.setDireccion(direccion); // Asigna la dirección.
-            nuevo.setLocalidad(localidad); // Asigna la localidad introducida.
-            nuevo.setTelefono(telFinal); // Asigna teléfono como int.
-            nuevo.setEmail(email); // Asigna email.
+        dbExecutor.execute(() -> { // Ejecuta red y base de datos fuera del hilo principal.
+            if (clienteEnEdicion != null) { // Si estamos editando un cliente existente...
+                clienteEnEdicion.setNombre(nombre); // Actualiza nombre.
+                clienteEnEdicion.setDireccion(direccion); // Actualiza dirección.
+                clienteEnEdicion.setLocalidad(localidad); // Actualiza localidad.
+                clienteEnEdicion.setTelefono(telFinal); // Actualiza teléfono.
+                clienteEnEdicion.setEmail(email); // Actualiza email.
 
-            // Comprueba que "insertar(nuevo)" exista con ese nombre exacto en tu ClienteDao.
-            clienteDao.insertar(nuevo); // Inserta el nuevo registro en Room.
+                boolean okApi = false; // Indica si el PUT en el servidor salió bien.
+                try { // Intenta actualizar en la API.
+                    ClientesApi.actualizarCliente(clienteEnEdicion); // Envía PUT al servidor.
+                    okApi = true; // Marca éxito en API.
+                } catch (Exception ignored) { // Si falla la red, sigue para guardar en Room.
+                } // Fin try-catch PUT.
 
-            runOnUiThread(() -> { // Vuelve al hilo principal para limpiar y recargar.
-                limpiarFormulario(); // Vacía los campos tras guardar.
-                // CAMBIO 6: mensaje de confirmación traducido.
-                Toast.makeText(this, getString(R.string.msg_cliente_guardado), Toast.LENGTH_SHORT).show();
-                cargarClientes(); // Actualiza la lista desde Room.
-            }); // Cierra runOnUiThread.
-        }); // Cierra dbExecutor.execute.
+                clienteDao.actualizar(clienteEnEdicion); // Actualiza el registro en Room.
+                final boolean enApi = okApi; // Copia final para el hilo principal.
+
+                runOnUiThread(() -> { // Vuelve al hilo de interfaz.
+                    limpiarFormulario(); // Limpia campos y restaura el botón.
+                    Toast.makeText(this, // Muestra aviso de guardado.
+                            enApi ? getString(R.string.msg_cliente_guardado) : "Actualizado solo en local",
+                            Toast.LENGTH_SHORT).show(); // Muestra Toast.
+                    cargarClientes(); // Recarga la lista para ver el cambio en pantalla.
+                }); // Fin runOnUiThread.
+            } else { // Si clienteEnEdicion es null, es un cliente nuevo...
+                Cliente nuevo = new Cliente(); // Crea objeto Cliente nuevo.
+                nuevo.setIdUsuario(idUser); // Asigna usuario.
+                nuevo.setIdDelegacion(idDeleg); // Asigna delegación.
+                nuevo.setNombre(nombre); // Asigna nombre.
+                nuevo.setDireccion(direccion); // Asigna dirección.
+                nuevo.setLocalidad(localidad); // Asigna localidad.
+                nuevo.setTelefono(telFinal); // Asigna teléfono.
+                nuevo.setEmail(email); // Asigna email.
+
+                Cliente paraRoom = nuevo; // Objeto que se guardará en Room.
+                boolean okApi = false; // Indica si el POST en el servidor salió bien.
+                try { // Intenta crear en la API.
+                    paraRoom = ClientesApi.crearCliente(nuevo); // Envía POST y obtiene ID del servidor.
+                    okApi = true; // Marca éxito en API.
+                } catch (Exception ignored) { // Si falla la red, guarda al menos en Room.
+                } // Fin try-catch POST.
+
+                clienteDao.insertar(paraRoom); // Inserta en Room.
+                final boolean enApi = okApi; // Copia final para el hilo principal.
+
+                runOnUiThread(() -> { // Vuelve al hilo de interfaz.
+                    limpiarFormulario(); // Limpia campos y restaura el botón.
+                    Toast.makeText(this, // Muestra aviso de guardado.
+                            enApi ? getString(R.string.msg_cliente_guardado) : "Guardado solo en local",
+                            Toast.LENGTH_SHORT).show(); // Muestra Toast.
+                    cargarClientes(); // Recarga la lista para mostrar el nuevo cliente.
+                }); // Fin runOnUiThread.
+            } // Fin if-else.
+        }); // Fin dbExecutor.execute.
     } // Fin de guardarNuevoCliente.
 
     // Elimina un Cliente existente en Room en segundo plano.
     private void eliminarCliente(Cliente cliente) { // Borra un cliente de la base de datos.
         dbExecutor.execute(() -> { // Ejecuta borrado fuera del hilo principal.
-            // Comprueba que "eliminar(cliente)" exista con ese nombre exacto en tu ClienteDao.
             clienteDao.eliminar(cliente); // Elimina el cliente en Room.
             runOnUiThread(() -> { // Vuelve al hilo principal para avisar y refrescar.
                 Toast.makeText(this, "Eliminado correctamente", Toast.LENGTH_SHORT).show(); // Confirma borrado.
@@ -306,8 +351,12 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
         }); // Cierra dbExecutor.execute.
     } // Fin de eliminarCliente.
 
-    // Limpia todos los campos del formulario de alta.
-    private void limpiarFormulario() { // Vacía los EditText del formulario.
+    // Limpia los campos del formulario y sale del modo edición.
+    private void limpiarFormulario() { // Resetea formulario y estado de edición.
+        clienteEnEdicion = null; // Vuelve a modo alta nueva.
+        if (textoBotonOriginal != null) { // Si se guardó el texto inicial...
+            btnDarDeAlta.setText(textoBotonOriginal); // ...lo restaura en el botón.
+        } // Fin del if.
         etNombreCliente.setText(""); // Borra nombre.
         etDireccionCliente.setText(""); // Borra dirección.
         etLocalidad.setText(""); // Borra localidad.
@@ -333,6 +382,6 @@ public class ClientesPartnersActivity extends AppCompatActivity { // Declara la 
     @Override // Se ejecuta al destruir definitivamente la Activity.
     protected void onDestroy() { // Limpia recursos al cerrar la Activity.
         super.onDestroy(); // Llama a la implementación de la superclase.
-        dbExecutor.shutdown(); // Cierra el hilo de base de datos para evitar fugas.
+        dbExecutor.shutdown(); // Cierra limpiamente el ejecutor de hilos.
     } // Fin de onDestroy.
 } // Fin de la clase ClientesPartnersActivity.

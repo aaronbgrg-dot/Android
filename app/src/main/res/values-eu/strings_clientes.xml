@@ -7,6 +7,7 @@
     <string name="hint_localidad">Idatzi herria</string>
     <string name="todas_las_localidades">Guztiak</string>
     <string name="btn_dar_de_alta">Alta eman</string>
+    <string name="btn_guardar_cambios">Aldaketak gorde</string>
     <string name="error_nombre_obligatorio">Idatzi izen bat</string>
     <string name="error_localidad_obligatoria">Idatzi herri bat</string>
     <string name="msg_cliente_guardado">Bezeroa/bazkidea alta emanda</string>

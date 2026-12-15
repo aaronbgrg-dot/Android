@@ -8,7 +8,8 @@ import androidx.room.Query; // Permite escribir consultas SQL verificadas por Ro
 import androidx.room.Update; // Permite actualizar registros existentes.
 
 import java.util.List; // Importa List para devolver colecciones de clientes.
-
+// Añade este import arriba junto a los demás imports de androidx.room:
+import androidx.room.Update; // Indica a Room que un método actualiza una fila existente.
 @Dao // Declara la interfaz como Data Access Object para la tabla clientes.
 public interface ClienteDao { // Interfaz pública: Room genera la implementación al compilar.
 

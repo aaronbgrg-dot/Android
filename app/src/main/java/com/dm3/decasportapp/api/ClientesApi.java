@@ -141,4 +141,44 @@ public class ClientesApi { // Declara la clase pública ClientesApi.
             con.disconnect(); // Cierra la conexión HTTP.
         } // Fin del bloque finally.
     } // Fin del método crearCliente.
+
+    /**
+     * Actualiza un cliente existente en la API mediante una petición PUT
+     * hacia /decasport/clientesApp/{id_cliente}.
+     */
+    public static Cliente actualizarCliente(Cliente cliente) throws Exception { // Método estático para modificar un cliente.
+        URL url = new URL(URL_CLIENTES + "/" + cliente.getIdCliente()); // Construye la URL con el ID del cliente a editar.
+        HttpURLConnection con = (HttpURLConnection) url.openConnection(); // Abre la conexión HTTP con el servidor.
+        try { // Bloque try para cerrar siempre la conexión en el finally.
+            con.setRequestMethod("PUT"); // Indica que la petición HTTP es de tipo PUT (actualización).
+            con.setRequestProperty("Content-Type", "application/json; charset=UTF-8"); // Avisa que enviamos JSON en UTF-8.
+            con.setDoOutput(true); // Habilita el envío de datos JSON en el cuerpo de la petición.
+            con.setConnectTimeout(8000); // Tiempo máximo de espera (8 segundos) para conectar.
+            con.setReadTimeout(8000); // Tiempo máximo de espera (8 segundos) para recibir respuesta.
+
+            JSONObject body = new JSONObject(); // Crea el objeto JSON con los datos modificados.
+            body.put("id_cliente", cliente.getIdCliente()); // Incluye el ID del cliente.
+            body.put("id_usuario", cliente.getIdUsuario()); // Incluye el ID del comercial.
+            body.put("id_delegacion", cliente.getIdDelegacion()); // Incluye el ID de la delegación.
+            body.put("nombre", cliente.getNombre()); // Incluye el nombre actualizado.
+            body.put("direccion", cliente.getDireccion()); // Incluye la dirección actualizada.
+            body.put("localidad", cliente.getLocalidad()); // Incluye la localidad actualizada.
+            body.put("telefono", cliente.getTelefono()); // Incluye el teléfono actualizado.
+            body.put("email", cliente.getEmail()); // Incluye el correo electrónico actualizado.
+            body.put("tipo_cliente", cliente.getTipoCliente() != null ? cliente.getTipoCliente() : "POTENCIAL"); // Incluye tipo.
+
+            try (OutputStream os = con.getOutputStream()) { // Abre el flujo de salida para escribir el JSON.
+                os.write(body.toString().getBytes(StandardCharsets.UTF_8)); // Envía los bytes del JSON en UTF-8.
+            } // Cierra automáticamente el OutputStream.
+
+            int codigo = con.getResponseCode(); // Obtiene el código HTTP de respuesta (200 OK o 204 No Content).
+            if (codigo != HttpURLConnection.HTTP_OK && codigo != HttpURLConnection.HTTP_NO_CONTENT) { // Si hubo error...
+                throw new IOException("El servidor respondió con el código " + codigo); // ...lanza excepción.
+            } // Fin de la comprobación del código HTTP.
+
+            return cliente; // Devuelve el objeto cliente ya actualizado.
+        } finally { // Se ejecuta siempre al terminar la petición.
+            con.disconnect(); // Cierra la conexión HTTP.
+        } // Fin del bloque finally.
+    } // Fin del método actualizarCliente.
 } // Fin de la clase ClientesApi.

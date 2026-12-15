@@ -7,6 +7,7 @@
     <string name="hint_localidad">Introduce la localidad</string>
     <string name="todas_las_localidades">Todas</string>
     <string name="btn_dar_de_alta">Dar de alta</string>
+    <string name="btn_guardar_cambios">Guardar cambios</string>
     <string name="error_nombre_obligatorio">Introduce un nombre</string>
     <string name="error_localidad_obligatoria">Introduce una localidad</string>
     <string name="msg_cliente_guardado">Cliente/partner dado de alta</string>
