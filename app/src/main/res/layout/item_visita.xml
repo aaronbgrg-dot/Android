@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Una fila de la agenda (la usa VisitaAdapter).
+  Izquierda: hora y fecha. Centro: partner, tipo de partner y notas. Derecha: estado y botones.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/fondo_visita"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <!-- Hora y fecha -->
+    <LinearLayout
+        android:layout_width="72dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvHoraVisita"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#102A43"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvFechaVisita"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#486581"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- Partner, tipo y notas -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvPartnerVisita"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#102A43"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvTipoVisita"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#486581"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvNotasVisita"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#334E68"
+            android:textSize="13sp" />
+
+        <!-- Estado: Pendiente / Realizada (color según el estado, lo pone VisitaAdapter) -->
+        <TextView
+            android:id="@+id/tvEstadoVisita"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Marcar como realizada / pendiente -->
+    <ImageButton
+        android:id="@+id/btnEstadoVisita"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/agenda_cambiar_estado"
+        android:src="@android:drawable/checkbox_on_background" />
+
+    <!-- Borrar la visita -->
+    <ImageButton
+        android:id="@+id/btnBorrarVisita"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/agenda_borrar"
+        android:src="@android:drawable/ic_menu_delete" />
+</LinearLayout>

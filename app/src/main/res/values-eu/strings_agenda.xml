@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agenda_filtro_hoy">Gaur</string>
+    <string name="agenda_filtro_semana">Aste honetan</string>
+    <string name="agenda_filtro_todas">Guztiak</string>
+    <string name="agenda_vacia">Ez dago bisitarik aldi honetan</string>
+    <string name="agenda_nueva_visita">Bisita berria</string>
+    <string name="agenda_partner">Bazkidea</string>
+    <string name="agenda_notas">Arrazoia edo oharrak (aukerakoa)</string>
+    <string name="agenda_guardar">Gorde</string>
+    <string name="agenda_cancelar">Utzi</string>
+    <string name="agenda_sin_partners">Lehenengo eman alta bazkide bati Bezeroak / Bazkideak atalean</string>
+    <string name="agenda_visita_guardada">Bisita gordeta</string>
+    <string name="agenda_borrar">Bisita ezabatu</string>
+    <string name="agenda_borrar_confirmar">%1$s bazkidearen bisita ezabatu?</string>
+    <string name="agenda_cambiar_estado">Egindakotzat edo zain dagoentzat markatu</string>
+    <string name="agenda_estado_pendiente">Zain</string>
+    <string name="agenda_estado_realizada">Eginda</string>
+    <string name="agenda_tipo_fidelizado">Bazkide leiala</string>
+    <string name="agenda_tipo_potencial">Bazkide berri posiblea</string>
+</resources>

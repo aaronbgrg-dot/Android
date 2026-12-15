@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Formulario del diálogo "Nueva visita" (lo infla AgendaActivity): partner, fecha, hora y notas -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="8dp">
+
+    <!-- Partner a visitar (sus partners: fidelizados y posibles socios) -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:labelFor="@id/spPartnerVisita"
+        android:text="@string/agenda_partner"
+        android:textColor="#334E68"
+        android:textStyle="bold" />
+
+    <Spinner
+        android:id="@+id/spPartnerVisita"
+        android:layout_width="match_parent"
+        android:layout_height="48dp" />
+
+    <!-- Fecha y hora: al pulsar se abre el calendario / el reloj -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnElegirFecha"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnElegirHora"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <!-- Notas o motivo de la visita (opcional) -->
+    <EditText
+        android:id="@+id/etNotasVisita"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:autofillHints=""
+        android:hint="@string/agenda_notas"
+        android:inputType="textMultiLine|textCapSentences"
+        android:minHeight="48dp" />
+</LinearLayout>

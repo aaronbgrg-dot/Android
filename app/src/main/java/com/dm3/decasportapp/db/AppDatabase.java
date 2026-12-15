@@ -11,13 +11,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase;      // Acceso directo a SQLite
 
 // entities = tablas que tendrá la base de datos; version = número de versión del esquema.
 // exportSchema = false evita que Room genere un archivo JSON con el esquema.
-@Database(entities = {Delegacion.class, Usuario.class, Cliente.class, Producto.class}, version = 3, exportSchema = false) // version 3: se añade la tabla productos (catálogo)
+@Database(entities = {Delegacion.class, Usuario.class, Cliente.class, Producto.class, Visita.class}, version = 4, exportSchema = false) // version 4: se añade la tabla visitas (agenda)
 public abstract class AppDatabase extends RoomDatabase { // abstract: Room genera la implementación (AppDatabase_Impl)
 
     public abstract UsuarioDao usuarioDao(); // Da acceso al DAO de usuarios; Room implementa este método
     public abstract ClienteDao clienteDao(); // Da acceso al DAO de clientes (partner); Room implementa este método
     public abstract DelegacionDao delegacionDao(); // Da acceso al DAO de delegaciones (nombre y email); Room implementa este método
     public abstract ProductoDao productoDao(); // Da acceso al DAO de productos (catálogo); Room implementa este método
+    public abstract VisitaDao visitaDao(); // Da acceso al DAO de visitas (agenda del comercial); Room implementa este método
 
     private static volatile AppDatabase INSTANCE; // Única instancia de la base de datos (Singleton). volatile: visible entre hilos
 
