@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Agenda de visitas del comercial: consultar visitas programadas y registrar nuevas.
-  PANTALLA PENDIENTE: de momento solo tiene la barra superior con el botón atrás y un aviso.
-  Quien implemente esta sección debe sustituir el TextView central por su diseño
-  (se mantiene la barra superior para que todas las pantallas se vean igual).
+  AGENDA DE VISITAS del comercial: consultar las visitas programadas y registrar nuevas.
+  Arriba: barra con el título y el botón atrás (igual que el resto de pantallas).
+  Debajo: filtro Hoy / Esta semana / Todas y la lista de visitas (RecyclerView).
+  Abajo a la derecha: botón flotante "Nueva visita".
+
+  Ids que usa AgendaActivity: toolbarAgenda, grupoFiltro, btnFiltroHoy, btnFiltroSemana, btnFiltroTodas,
+  rvVisitas, tvAgendaVacia, fabNuevaVisita
 -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -28,14 +31,80 @@
             app:titleTextColor="@android:color/white" />
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Aviso temporal: sustituir por el contenido real de la pantalla -->
-    <TextView
+    <!-- Contenido: filtro + lista -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:gravity="center"
-        android:padding="32dp"
-        android:text="@string/seccion_en_construccion"
-        android:textColor="#334E68"
-        android:textSize="16sp"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+        android:orientation="vertical"
+        android:padding="16dp"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <!-- Filtro: solo uno puede estar marcado a la vez (singleSelection) -->
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/grupoFiltro"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:checkedButton="@id/btnFiltroHoy"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFiltroHoy"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/agenda_filtro_hoy" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFiltroSemana"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/agenda_filtro_semana" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFiltroTodas"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/agenda_filtro_todas" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <!-- Mensaje cuando no hay visitas en el periodo elegido (lo muestra/oculta AgendaActivity) -->
+        <TextView
+            android:id="@+id/tvAgendaVacia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:gravity="center"
+            android:text="@string/agenda_vacia"
+            android:textColor="#334E68"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <!-- Lista de visitas; paddingBottom para que el botón flotante no tape la última -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvVisitas"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="12dp"
+            android:clipToPadding="false"
+            android:paddingBottom="88dp" />
+    </LinearLayout>
+
+    <!-- Botón flotante para registrar una visita nueva -->
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabNuevaVisita"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="24dp"
+        android:text="@string/agenda_nueva_visita"
+        android:textColor="@android:color/white"
+        app:backgroundTint="#C2410C"
+        app:icon="@android:drawable/ic_input_add"
+        app:iconTint="@android:color/white" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

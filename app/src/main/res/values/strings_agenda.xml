@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de la Agenda de visitas (AgendaActivity, VisitaAdapter y el diálogo de nueva visita) -->
+<resources>
+    <string name="agenda_filtro_hoy">Hoy</string>
+    <string name="agenda_filtro_semana">Esta semana</string>
+    <string name="agenda_filtro_todas">Todas</string>
+    <string name="agenda_vacia">No hay visitas programadas en este periodo</string>
+    <string name="agenda_nueva_visita">Nueva visita</string>
+    <string name="agenda_partner">Partner</string>
+    <string name="agenda_notas">Motivo o notas (opcional)</string>
+    <string name="agenda_guardar">Guardar</string>
+    <string name="agenda_cancelar">Cancelar</string>
+    <string name="agenda_sin_partners">Primero da de alta algún partner en Clientes / Partners</string>
+    <string name="agenda_visita_guardada">Visita guardada</string>
+    <string name="agenda_borrar">Borrar visita</string>
+    <string name="agenda_borrar_confirmar">¿Borrar la visita a %1$s?</string>
+    <string name="agenda_cambiar_estado">Marcar como realizada o pendiente</string>
+    <string name="agenda_estado_pendiente">Pendiente</string>
+    <string name="agenda_estado_realizada">Realizada</string>
+    <string name="agenda_tipo_fidelizado">Partner fidelizado</string>
+    <string name="agenda_tipo_potencial">Posible nuevo socio</string>
+</resources>

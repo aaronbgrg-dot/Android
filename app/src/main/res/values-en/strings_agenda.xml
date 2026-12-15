@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agenda_filtro_hoy">Today</string>
+    <string name="agenda_filtro_semana">This week</string>
+    <string name="agenda_filtro_todas">All</string>
+    <string name="agenda_vacia">No visits scheduled in this period</string>
+    <string name="agenda_nueva_visita">New visit</string>
+    <string name="agenda_partner">Partner</string>
+    <string name="agenda_notas">Reason or notes (optional)</string>
+    <string name="agenda_guardar">Save</string>
+    <string name="agenda_cancelar">Cancel</string>
+    <string name="agenda_sin_partners">First add a partner in Clients / Partners</string>
+    <string name="agenda_visita_guardada">Visit saved</string>
+    <string name="agenda_borrar">Delete visit</string>
+    <string name="agenda_borrar_confirmar">Delete the visit to %1$s?</string>
+    <string name="agenda_cambiar_estado">Mark as done or pending</string>
+    <string name="agenda_estado_pendiente">Pending</string>
+    <string name="agenda_estado_realizada">Done</string>
+    <string name="agenda_tipo_fidelizado">Loyal partner</string>
+    <string name="agenda_tipo_potencial">Potential new partner</string>
+</resources>
