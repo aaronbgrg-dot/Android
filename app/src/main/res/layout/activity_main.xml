@@ -3,9 +3,11 @@
   PANTALLA PRINCIPAL = MENÚ DE OPCIONES (a la que se llega tras el login).
 
   Raíz: LinearLayout vertical con id "main" (MainActivity le aplica los márgenes de las barras del sistema).
-  Arriba: saludo y subtítulo. En medio: ScrollView con un botón por opción (por si la pantalla es pequeña).
+  Arriba: saludo y subtítulo. En medio: ScrollView con la tarjeta de datos corporativos (logo, delegación,
+  dirección, teléfono, email y mapa) y debajo un botón por opción (por si la pantalla es pequeña).
   Abajo: botón "Cerrar sesión".
 
+  Ids de la tarjeta corporativa (los usa MainActivity): tvDelegacion, tvDireccion, tvTelefono, tvEmail, webMapa
   Ids de los botones (los usa MainActivity):
     btnAgenda, btnClientesPartners, btnCatalogo, btnPedidos, btnEnviarDelegacion, btnGestion, btnCerrarSesion
 -->
@@ -51,11 +53,118 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!-- ===== DATOS CORPORATIVOS (pantalla de bienvenida) =====
+                 Tarjeta blanca con el logo, el nombre de la empresa y los datos de la delegación del comercial.
+                 Los textos de la delegación los rellena MainActivity leyendo la tabla "delegaciones" de Room. -->
+            <LinearLayout
+                android:id="@+id/tarjetaEmpresa"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/fondo_tarjeta_empresa"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!-- Fila superior: logo a la izquierda, nombre de la empresa y delegación a la derecha -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- Logotipo de la empresa (res/drawable/logo.jpg) -->
+                    <ImageView
+                        android:id="@+id/imgLogo"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="@string/logo_descripcion"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/logo" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <!-- Nombre de la empresa -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/empresa_nombre"
+                            android:textColor="#102A43"
+                            android:textSize="20sp"
+                            android:textStyle="bold" />
+
+                        <!-- Nombre de la delegación: lo escribe MainActivity -->
+                        <TextView
+                            android:id="@+id/tvDelegacion"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="#334E68"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Dirección de la delegación -->
+                <TextView
+                    android:id="@+id/tvDireccion"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:drawableStartCompat="@android:drawable/ic_dialog_map"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:textColor="#334E68"
+                    android:textSize="15sp" />
+
+                <!-- Teléfono: al pulsarlo se abre el marcador (48dp de alto para que sea fácil de pulsar) -->
+                <TextView
+                    android:id="@+id/tvTelefono"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackground"
+                    app:drawableStartCompat="@android:drawable/ic_menu_call"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:textColor="#102A43"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <!-- Email: al pulsarlo se abre la app de correo -->
+                <TextView
+                    android:id="@+id/tvEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackground"
+                    app:drawableStartCompat="@android:drawable/ic_dialog_email"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:textColor="#102A43"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <!-- Mapa de localización (OpenStreetMap dentro de un WebView, no necesita clave de API).
+                     El WebView va dentro de un FrameLayout de altura fija (180dp) porque Android recomienda
+                     no meter un WebView directamente en un contenedor con altura wrap_content. -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="180dp"
+                    android:layout_marginTop="8dp">
+
+                    <WebView
+                        android:id="@+id/webMapa"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+            </LinearLayout>
+
             <!-- Opción 1: Agenda de visitas -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAgenda"
                 android:layout_width="match_parent"
                 android:layout_height="64dp"
+                android:layout_marginTop="16dp"
                 android:text="@string/menu_agenda"
                 app:backgroundTint="#102A43"
                 app:icon="@android:drawable/ic_menu_my_calendar"

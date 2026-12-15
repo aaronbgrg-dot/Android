@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="empresa_nombre">Decasport</string>
+    <string name="logo_descripcion">Decasport logo</string>
+    <string name="sin_app_correo">No email app is installed</string>
+    <string name="delegacion_no_encontrada">Branch office details not found</string>
+</resources>

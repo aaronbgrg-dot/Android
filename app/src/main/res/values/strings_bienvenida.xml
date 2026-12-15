@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de la tarjeta de datos corporativos del menú principal (MainActivity) -->
+<resources>
+    <string name="empresa_nombre">Decasport</string>
+    <string name="logo_descripcion">Logotipo de Decasport</string>
+    <string name="sin_app_correo">No hay ninguna app de correo instalada</string>
+    <string name="delegacion_no_encontrada">No se han encontrado los datos de la delegación</string>
+</resources>

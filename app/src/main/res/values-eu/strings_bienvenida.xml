@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="empresa_nombre">Decasport</string>
+    <string name="logo_descripcion">Decasport logotipoa</string>
+    <string name="sin_app_correo">Ez dago posta-aplikaziorik instalatuta</string>
+    <string name="delegacion_no_encontrada">Ez dira ordezkaritzaren datuak aurkitu</string>
+</resources>
