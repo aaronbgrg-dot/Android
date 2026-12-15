@@ -22,7 +22,7 @@ import java.util.List;              // Listas
 public class CatalogoApi {
 
     // >>> URL DEL SERVIDOR<<<
-    public static final String URL_CATALOGO = "http://192.168.97.64:3267/decasport/productos";
+    public static final String URL_CATALOGO = "http://192.168.97.64/decasport/productosApp";
 
     private CatalogoApi() { // Constructor privado: solo se usa el método estático
     }

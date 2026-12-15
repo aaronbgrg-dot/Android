@@ -64,7 +64,11 @@ public abstract class AppDatabase extends RoomDatabase { // abstract: Room gener
         private void insertarDatosIniciales(SupportSQLiteDatabase db) {
             // Inserta la delegación 1 si aún no existe
             db.execSQL("INSERT OR IGNORE INTO delegaciones (id_delegacion, nombre, direccion, telefono, email) " +
-                    "VALUES (1, 'Delegación Central', 'Pendiente', '000000000', 'central@decasport.com')");
+                    "VALUES (1, 'Delegación Bizkaia', 'Pendiente', '944007329', 'bizkaia@decasport.com')");
+            db.execSQL("INSERT OR IGNORE INTO delegaciones (id_delegacion, nombre, direccion, telefono, email) " +
+                    "VALUES (2, 'Delegación Gipuzkoa', 'Pendiente', '943004812', 'gipuzkoa@decasport.com')");
+            db.execSQL("INSERT OR IGNORE INTO delegaciones (id_delegacion, nombre, direccion, telefono, email) " +
+                    "VALUES (3, 'Delegación Araba', 'Pendiente', '945001964', 'araba@decasport.com')");
             String hash = Usuario.hash(PASSWORD_INICIAL);
             for (String[] u : USUARIOS) {
                 db.execSQL("INSERT OR IGNORE INTO usuarios (id_delegacion, nombre_completo, username, password_hash, activo) " +
