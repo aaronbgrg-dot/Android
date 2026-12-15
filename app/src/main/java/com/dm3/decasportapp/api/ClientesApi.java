@@ -8,7 +8,7 @@ import org.json.JSONObject; // Clase de Android para manejar objetos JSON { "cla
 import java.io.BufferedReader; // Lector para leer la respuesta del servidor línea a línea.
 import java.io.IOException; // Excepción para errores de entrada/salida o de red.
 import java.io.InputStreamReader; // Convierte el flujo de bytes de red en caracteres legibles.
-import java.io.OutputStream; // Flujo de salida para enviar datos (JSON) al servidor en peticiones POST.
+import java.io.OutputStream; // Flujo de salida para enviar datos (JSON) al servidor en peticiones POST/PUT.
 import java.net.HttpURLConnection; // Clase estándar de Java/Android para realizar peticiones HTTP.
 import java.net.URL; // Clase que representa la dirección web del endpoint.
 import java.nio.charset.StandardCharsets; // Define la codificación UTF-8 para evitar problemas con tildes y eñes.
