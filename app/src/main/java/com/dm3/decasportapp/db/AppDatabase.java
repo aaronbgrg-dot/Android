@@ -24,11 +24,11 @@ public abstract class AppDatabase extends RoomDatabase { // abstract: Room gener
     // Contraseña inicial de TODOS los usuarios (cámbiar mas adelante). Se guarda hasheada.
     private static final String PASSWORD_INICIAL = "1234"; // Contraseña provisional de los 5 usuarios
     private static final String[][] USUARIOS = {           // Lista de usuarios a crear: {nombre a mostrar, username}
-            {"Xabier", "xabier"},
-            {"Aaron", "aaron"},
-            {"Ibai", "ibai"},
-            {"Juan", "juan"},
-            {"Aroa", "aroa"}
+            {"Xabier", "xabier", "1"},
+            {"Aaron", "aaron", "2"},
+            {"Ibai", "ibai", "2"},
+            {"Juan", "juan", "3"},
+            {"Aroa", "aroa", "1"}
     };
 
     public static AppDatabase getInstance(Context context) { // Método para obtener la base de datos desde cualquier Activity
@@ -72,7 +72,7 @@ public abstract class AppDatabase extends RoomDatabase { // abstract: Room gener
             String hash = Usuario.hash(PASSWORD_INICIAL);
             for (String[] u : USUARIOS) {
                 db.execSQL("INSERT OR IGNORE INTO usuarios (id_delegacion, nombre_completo, username, password_hash, activo) " +
-                        "VALUES (1, ?, ?, ?, 1)", new Object[]{u[0], u[1], hash});
+                        "VALUES (?, ?, ?, ?, 1)", new Object[]{Integer.parseInt(u[2]), u[0], u[1], hash});
             }
 
             // CATÁLOGO DE EJEMPLO: solo si la tabla productos está vacía. Sirve para ver la pantalla del catálogo
