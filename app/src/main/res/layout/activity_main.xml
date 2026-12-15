@@ -112,7 +112,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:drawableStart="@android:drawable/ic_dialog_map"
+                    app:drawableStartCompat="@android:drawable/ic_dialog_map"
                     android:drawablePadding="8dp"
                     android:gravity="center_vertical"
                     android:textColor="#334E68"
@@ -124,7 +124,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:background="?attr/selectableItemBackground"
-                    android:drawableStart="@android:drawable/ic_menu_call"
+                    app:drawableStartCompat="@android:drawable/ic_menu_call"
                     android:drawablePadding="8dp"
                     android:gravity="center_vertical"
                     android:textColor="#102A43"
@@ -137,19 +137,26 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:background="?attr/selectableItemBackground"
-                    android:drawableStart="@android:drawable/ic_dialog_email"
+                    app:drawableStartCompat="@android:drawable/ic_dialog_email"
                     android:drawablePadding="8dp"
                     android:gravity="center_vertical"
                     android:textColor="#102A43"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <!-- Mapa de localización (OpenStreetMap dentro de un WebView, no necesita clave de API) -->
-                <WebView
-                    android:id="@+id/webMapa"
+                <!-- Mapa de localización (OpenStreetMap dentro de un WebView, no necesita clave de API).
+                     El WebView va dentro de un FrameLayout de altura fija (180dp) porque Android recomienda
+                     no meter un WebView directamente en un contenedor con altura wrap_content. -->
+                <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="180dp"
-                    android:layout_marginTop="8dp" />
+                    android:layout_marginTop="8dp">
+
+                    <WebView
+                        android:id="@+id/webMapa"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
             </LinearLayout>
 
             <!-- Opción 1: Agenda de visitas -->

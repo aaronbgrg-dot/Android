@@ -1,5 +1,6 @@
 package com.dm3.decasportapp; // Paquete principal de la app
 
+import android.annotation.SuppressLint; // Permite desactivar un aviso concreto del análisis de código
 import android.content.ActivityNotFoundException; // Error que salta si no hay ninguna app para abrir un Intent
 import android.content.Intent; // Intent para abrir pantallas y leer extras
 import android.net.Uri;        // Direcciones tipo tel:, mailto: o https:
@@ -145,7 +146,10 @@ public class MainActivity extends AppCompatActivity { // Pantalla principal (men
      * Usa la librería Leaflet (se descarga de internet), que dibuja el mapa con imágenes normales:
      * así funciona también en emuladores y móviles sin WebGL.
      * Usa el permiso INTERNET que ya está declarado en el AndroidManifest.
+     * SuppressLint("SetJavaScriptEnabled"): Android avisa de que activar JavaScript puede ser peligroso
+     * si se cargan páginas de terceros; aquí solo cargamos nuestro propio HTML con el mapa, así que es seguro.
      */
+    @SuppressLint("SetJavaScriptEnabled")
     private void mostrarMapa(double latitud, double longitud) {
         WebView webMapa = findViewById(R.id.webMapa);        // Enlaza con el WebView del layout
         webMapa.getSettings().setJavaScriptEnabled(true);    // Leaflet necesita JavaScript
